@@ -1,3 +1,4 @@
+import { normalizeProductAttributes } from "./productAttributes.js"
 import { sameProductValue } from "./commerce.js"
 import { productCommerceFields } from "./productCommerce.js"
 import { validateProductNumbers } from "./productValidation.js"
@@ -99,6 +100,25 @@ function importActive(value) {
   throw new Error("Indicá si el producto está activo con Sí o No.")
 }
 
+export function importProductList(field, source, existing, edits = {}) {
+  const incoming = edits[field] ?? source[field]
+  if (!Array.isArray(incoming) && !text(incoming)) {
+    return Object.hasOwn(edits, field) ? [] : existing?.[field] || []
+  }
+
+  let value = incoming
+  if (!Array.isArray(value)) {
+    try {
+      value = JSON.parse(text(incoming))
+    } catch {
+      const label = IMPORT_FIELDS.find(([key]) => key === field)?.[1] ?? field
+      throw new Error(`La columna «${label}» necesita un listado JSON válido.`)
+    }
+  }
+  if (!Array.isArray(value) || value.length > 100) throw new Error(`Revisá la lista de ${field}.`)
+  return value
+}
+
 function productChanges(source, existing, edits, category) {
   const byIdentifier = Boolean(text(source.id) || text(source.sku))
   const incomingName = text(source.name)
@@ -121,37 +141,21 @@ function productChanges(source, existing, edits, category) {
     }
   }
 
-  function list(field) {
-    const incoming = text(source[field])
-    if (!incoming) return existing?.[field] || []
-    let value
-    try { value = JSON.parse(incoming) } catch { throw new Error(`La columna ${field} necesita un listado JSON válido.`) }
-    if (!Array.isArray(value) || value.length > 100) throw new Error(`Revisá la lista de ${field}.`)
-    return value
-  }
-  const attributes = list("attributes").map(item => {
-    if (!item || typeof item.name !== "string" || !item.name.trim()) throw new Error("Un atributo no tiene nombre.")
-    if (item.type === "select" && Array.isArray(item.options) && item.options.every(value => typeof value === "string" && value.trim())) {
-      return { name: item.name.trim(), type: "select", options: item.options.map(value => value.trim()), required: item.required !== false }
-    }
-    if (item.type === "info") return { name: item.name.trim(), type: "info", value: text(item.value) }
-    throw new Error("Revisá el tipo y las opciones de los atributos.")
-  })
-  if (new Set(attributes.map(item => searchText(item.name))).size !== attributes.length) {
-    throw new Error("Hay atributos con nombres repetidos.")
-  }
-  const newSku = text(source.sku) || existing?.sku || ""
+  const attributes = normalizeProductAttributes(importProductList("attributes", source, existing, edits))
   const commerce = productCommerceFields({
-    name, active, sku: newSku,
-    oldPrice: text(source.oldPrice) ? importNumber(source.oldPrice) : existing?.oldPrice,
-    offerFrom: text(source.offerFrom) || existing?.offerFrom,
-    offerTo: text(source.offerTo) || existing?.offerTo,
-    featured: text(source.featured) ? importActive(source.featured) : existing?.featured,
-    variants: list("variants").map(variant => ({ ...variant, heldStock: existing?.variants?.find(item => item.id === variant?.id)?.heldStock || 0 }))
+    name, active, sku: edits.sku ?? (text(source.sku) || existing?.sku || ""),
+    oldPrice: importNumber(edits.oldPrice ?? (text(source.oldPrice) ? source.oldPrice : existing?.oldPrice)),
+    offerFrom: edits.offerFrom ?? (text(source.offerFrom) || existing?.offerFrom),
+    offerTo: edits.offerTo ?? (text(source.offerTo) || existing?.offerTo),
+    featured: importActive(edits.featured ?? (text(source.featured) ? source.featured : existing?.featured === true)),
+    variants: importProductList("variants", source, existing, edits).map(variant => ({
+      ...variant,
+      heldStock: existing?.variants?.find(item => item.id === variant?.id)?.heldStock || 0
+    }))
   }, attributes, price)
-  let images = list("images")
+  let images = importProductList("images", source, existing, edits)
   if (images.some(url => typeof url !== "string")) throw new Error("La galería necesita una lista de URLs.")
-  if (image !== text(existing?.image) && !text(source.images)) {
+  if (image !== text(existing?.image) && !text(source.images) && !Object.hasOwn(edits, "images")) {
     images = [...(image ? [image] : []), ...images.filter(url => url !== existing?.image && url !== image)]
   }
   const product = { name, category, price, stock, active, image, images, description, attributes, ...commerce }

@@ -1462,3 +1462,16 @@
   }
 
 }
+.products-admin-filters {
+  margin-bottom: var(--spacing-md);
+}
+
+.products-admin-search {
+  grid-column: 1 / -1;
+}
+
+.products-admin-result-count {
+  margin: 0 0 10px;
+  color: var(--color-text-light);
+  font-size: 0.875rem;
+}

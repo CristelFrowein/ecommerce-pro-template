@@ -1,3 +1,6 @@
+import ProductAttributeFields from "./ProductAttributeFields"
+import { normalizeProductAttributes } from "../../utils/productAttributes"
+import { emptyProductFilters, productMatchesAdminFilters } from "../../utils/productAdminFilters"
 import { sameProductValue, searchWords } from "../../utils/commerce"
 import ProductCommerceFields from "./ProductCommerceFields"
 import { productCommerceFields } from "../../utils/productCommerce"
@@ -38,8 +41,8 @@ const PRODUCTS_PER_PAGE = 10
 function ProductsAdmin({ onBack }) {
   const [products, setProducts] = useState([])
 
-  const [search, setSearch] = useState("")
-  const [searchInput, setSearchInput] = useState("")
+  const [filters, setFilters] = useState(emptyProductFilters)
+  const [filterInput, setFilterInput] = useState(emptyProductFilters)
   const [currentPage, setCurrentPage] = useState(1)
   const [loadAttempt, setLoadAttempt] = useState(0)
   const [loadError, setLoadError] = useState("")
@@ -79,40 +82,36 @@ function ProductsAdmin({ onBack }) {
           )
         }
 
-        // Pedimos uno adicional para saber
-        // si realmente hay otra página.
-        const terms = searchWords(search).sort((a, b) => b.length - a.length)
-        const term = terms[0]
-        const productsQuery = query(productsRef,
-          ...(term ? [where("searchPrefixes", "array-contains", term.slice(0, 40))] : []),
-          ...(previousCursor ? [startAfter(previousCursor)] : []),
-          limit(PRODUCTS_PER_PAGE + 1)
-        )
-        const snap = await getDocs(productsQuery)
+        const terms = searchWords(filters.search)
+        const categoryConstraint = filters.category ? [where("category", "==", filters.category)] : []
+        const needsFiltering = terms.length || filters.status || filters.stock || filters.features
+        const readSize = needsFiltering ? 40 : PRODUCTS_PER_PAGE + 1
+        const matching = []
+        let cursor = previousCursor
 
-        if (cancelled) return
+        // El cursor avanza entre documentos leídos y cada página termina en el último resultado mostrado.
+        while (matching.length <= PRODUCTS_PER_PAGE) {
+          const snapshot = await getDocs(query(productsRef, ...categoryConstraint,
+            ...(cursor ? [startAfter(cursor)] : []), limit(readSize)))
+          if (cancelled) return
 
-        const batch = snap.docs.slice(0, PRODUCTS_PER_PAGE)
-        const visible = batch.filter(document => {
-          const product = document.data()
-          const words = searchWords([product.name, product.sku, ...(product.variants || []).map(variant => variant.sku)].join(" "))
-          return terms.every(term => words.some(word => word.startsWith(term)))
-        })
+          for (const document of snapshot.docs) {
+            const data = document.data()
+            if (productMatchesAdminFilters({ ...data, id: document.id }, filters, terms)) {
+              matching.push({ document, data })
+              if (matching.length > PRODUCTS_PER_PAGE) break
+            }
+          }
 
-        pageCursors.current[currentPage] =
-          batch.at(-1) || null
+          if (snapshot.size < readSize) break
+          cursor = snapshot.docs.at(-1)
+        }
 
-        sourceProducts.current = new Map(visible.map(document => [document.id, document.data()]))
-        setProducts(
-          visible.map(document => ({
-            ...document.data(),
-            id: document.id
-          }))
-        )
-
-        setHasNextPage(
-          snap.docs.length > PRODUCTS_PER_PAGE
-        )
+        const visible = matching.slice(0, PRODUCTS_PER_PAGE)
+        pageCursors.current[currentPage] = visible.at(-1)?.document ?? null
+        sourceProducts.current = new Map(visible.map(({ document, data }) => [document.id, data]))
+        setProducts(visible.map(({ document, data }) => ({ ...data, id: document.id })))
+        setHasNextPage(matching.length > PRODUCTS_PER_PAGE)
 
         setLoadError("")
       } catch (error) {
@@ -138,7 +137,21 @@ function ProductsAdmin({ onBack }) {
     return () => {
       cancelled = true
     }
-  }, [currentPage, loadAttempt, search])
+  }, [currentPage, loadAttempt, filters])
+
+  function applyFilters(nextFilters) {
+    pageCursors.current = []
+    setLoading(true)
+    setLoadError("")
+    setCurrentPage(1)
+    setFilters({ ...nextFilters, search: nextFilters.search.trim() })
+  }
+
+  function changeFilter(field, value) {
+    setFilterInput(previous => ({ ...previous, [field]: value }))
+  }
+
+  const filtered = Object.values(filters).some(Boolean)
 
   function retryProducts() {
     setLoading(true)
@@ -266,172 +279,6 @@ function ProductsAdmin({ onBack }) {
   }
 
   // ==============================
-  // ATRIBUTOS
-  // ==============================
-
-  function handleAttributeChange(
-    productId,
-    attributeIndex,
-    field,
-    value
-  ) {
-    setProducts(previous =>
-      previous.map(product =>
-        product.id === productId
-          ? {
-              ...product,
-              attributes: (
-                product.attributes || []
-              ).map((attribute, index) =>
-                index === attributeIndex
-                  ? { ...attribute, [field]: value }
-                  : attribute
-              )
-            }
-          : product
-      )
-    )
-
-    setUpdated(previous => ({
-      ...previous,
-      [productId]: false
-    }))
-  }
-
-  function handleOptionChange(
-    productId,
-    attributeIndex,
-    optionIndex,
-    value
-  ) {
-    setProducts(previous =>
-      previous.map(product => {
-        if (product.id !== productId) {
-          return product
-        }
-
-        const attributes = (
-          product.attributes || []
-        ).map((attribute, index) => {
-          if (index !== attributeIndex) {
-            return attribute
-          }
-
-          const options = [
-            ...(attribute.options || [])
-          ]
-
-          options[optionIndex] = value
-
-          return { ...attribute, options }
-        })
-
-        return { ...product, attributes }
-      })
-    )
-
-    setUpdated(previous => ({
-      ...previous,
-      [productId]: false
-    }))
-  }
-
-  function handleAddOption(
-    productId,
-    attributeIndex
-  ) {
-    setProducts(previous =>
-      previous.map(product =>
-        product.id === productId
-          ? {
-              ...product,
-              attributes: (
-                product.attributes || []
-              ).map((attribute, index) =>
-                index === attributeIndex
-                  ? {
-                      ...attribute,
-                      options: [
-                        ...(attribute.options || []),
-                        ""
-                      ]
-                    }
-                  : attribute
-              )
-            }
-          : product
-      )
-    )
-
-    setUpdated(previous => ({
-      ...previous,
-      [productId]: false
-    }))
-  }
-
-  function handleRemoveOption(
-    productId,
-    attributeIndex,
-    optionIndex
-  ) {
-    setProducts(previous =>
-      previous.map(product =>
-        product.id === productId
-          ? {
-              ...product,
-              attributes: (
-                product.attributes || []
-              ).map((attribute, index) =>
-                index === attributeIndex
-                  ? {
-                      ...attribute,
-                      options: (
-                        attribute.options || []
-                      ).filter(
-                        (_, indexToRemove) =>
-                          indexToRemove !== optionIndex
-                      )
-                    }
-                  : attribute
-              )
-            }
-          : product
-      )
-    )
-
-    setUpdated(previous => ({
-      ...previous,
-      [productId]: false
-    }))
-  }
-
-  function handleRemoveAttribute(
-    productId,
-    attributeIndex
-  ) {
-    setProducts(previous =>
-      previous.map(product =>
-        product.id === productId
-          ? {
-              ...product,
-              attributes: (
-                product.attributes || []
-              ).filter(
-                (_, index) =>
-                  index !== attributeIndex
-              )
-            }
-          : product
-      )
-    )
-
-    setUpdated(previous => ({
-      ...previous,
-      [productId]: false
-    }))
-  }
-
-  // ==============================
   // GUARDAR CAMBIOS
   // ==============================
 
@@ -471,37 +318,7 @@ function ProductsAdmin({ onBack }) {
         .map(image => image.trim())
         .filter(Boolean)
 
-      const attributes = (
-        product.attributes || []
-      )
-        .map(attribute => {
-          if (attribute.type === "select") {
-            return {
-              name: (
-                attribute.name || ""
-              ).trim(),
-              type: "select",
-              options: (
-                attribute.options || []
-              )
-                .map(option => option.trim())
-                .filter(Boolean),
-              required:
-                attribute.required !== false
-            }
-          }
-
-          return {
-            name: (
-              attribute.name || ""
-            ).trim(),
-            type: "info",
-            value: (
-              attribute.value || ""
-            ).trim()
-          }
-        })
-        .filter(attribute => attribute.name)
+      const attributes = normalizeProductAttributes(product.attributes)
 
       const patch = {
           name,
@@ -639,19 +456,60 @@ function ProductsAdmin({ onBack }) {
         </button>
       </div>
 
-      <form className="commerce-admin" onSubmit={event => {
+      <form className="commerce-admin products-admin-filters" onSubmit={event => {
         event.preventDefault()
-        pageCursors.current = []
-        setLoading(true)
-        setCurrentPage(1)
-        setSearch(searchInput.trim())
-        setLoadAttempt(value => value + 1)
+        applyFilters(filterInput)
       }}>
-        <label>Buscar por nombre o SKU<input type="search" value={searchInput} placeholder="Ej. remera o SKU-123"
-          onChange={event => setSearchInput(event.target.value)} /></label>
-        <button>Buscar</button>
+        <div className="commerce-admin-grid">
+          <label className="products-admin-search">Buscar por nombre, SKU o ID
+            <input type="search" value={filterInput.search} placeholder="Ej. remera o SKU-123"
+              onChange={event => changeFilter("search", event.target.value)} />
+          </label>
+          <label>Categoría
+            <select value={filterInput.category} onChange={event => changeFilter("category", event.target.value)}>
+              <option value="">Todas las categorías</option>
+              {categoryState.categories.map(category => <option key={category.id} value={category.slug}>
+                {category.name || category.slug}
+              </option>)}
+            </select>
+          </label>
+          <label>Estado
+            <select value={filterInput.status} onChange={event => changeFilter("status", event.target.value)}>
+              <option value="">Todos los estados</option>
+              <option value="active">Activos</option>
+              <option value="inactive">Inactivos</option>
+            </select>
+          </label>
+          <label>Stock
+            <select value={filterInput.stock} onChange={event => changeFilter("stock", event.target.value)}>
+              <option value="">Todo el stock</option>
+              <option value="available">Con stock</option>
+              <option value="sold-out">Sin stock</option>
+            </select>
+          </label>
+          <label>Características
+            <select value={filterInput.features} onChange={event => changeFilter("features", event.target.value)}>
+              <option value="">Todos los productos</option>
+              <option value="featured">Destacados</option>
+              <option value="with-options">Con opciones de elección</option>
+              <option value="without-attributes">Sin características</option>
+            </select>
+          </label>
+        </div>
+        <div className="commerce-admin-actions">
+          <button type="submit">Buscar y filtrar</button>
+          <button type="button" onClick={() => {
+            setFilterInput(emptyProductFilters)
+            applyFilters(emptyProductFilters)
+          }}>Limpiar filtros</button>
+        </div>
       </form>
-      <div className="products-admin-list">
+      {!loading && !loadError && products.length > 0 && (
+        <p className="products-admin-result-count" role="status">
+          {products.length} {products.length === 1 ? "producto en esta página" : "productos en esta página"}
+        </p>
+      )}
+      <div className="products-admin-list" aria-busy={loading}>
         {loading ? (
           <div className="products-empty">
             <span>⏳</span>
@@ -675,10 +533,8 @@ function ProductsAdmin({ onBack }) {
         ) : products.length === 0 ? (
           <div className="products-empty">
             <span>📦</span>
-            <h3>No hay productos</h3>
-            <p>
-              Todavía no hay productos cargados.
-            </p>
+            <h3>{filtered ? "No encontramos productos" : "No hay productos"}</h3>
+            <p>{filtered ? "Probá con otro término o limpiá los filtros." : "Todavía no hay productos cargados."}</p>
           </div>
         ) : (
           products.map(product => {
@@ -754,6 +610,7 @@ function ProductsAdmin({ onBack }) {
                       </label>
 
                       <ProductCategorySelect
+                        searchable
                         id={`edit-category-${product.id}`}
                         value={product.category || ""}
                         categoryState={categoryState}
@@ -908,204 +765,8 @@ function ProductsAdmin({ onBack }) {
                     </button>
                   </section>
 
-                  {/* CARACTERÍSTICAS */}
-                  {product.attributes?.length > 0 && (
-                    <section className="product-admin-attributes product-field-full">
-                      <div className="product-admin-section-title">
-                        <div>
-                          <h4>
-                            Características y opciones
-                          </h4>
-                          <p>
-                            Datos adicionales configurados
-                            para este producto.
-                          </p>
-                        </div>
-
-                        <span>
-                          {product.attributes.length}{" "}
-                          {product.attributes.length === 1
-                            ? "característica"
-                            : "características"}
-                        </span>
-                      </div>
-
-                      <div className="product-admin-attributes-list">
-                        {product.attributes.map(
-                          (attribute, attributeIndex) => (
-                            <div
-                              key={attributeIndex}
-                              className="product-admin-attribute"
-                            >
-                              <div className="product-admin-attribute-header">
-                                <div>
-                                  <span>
-                                    Característica{" "}
-                                    {attributeIndex + 1}
-                                  </span>
-
-                                  <strong>
-                                    {attribute.name ||
-                                      "Sin nombre"}
-                                  </strong>
-                                </div>
-
-                                <button
-                                  type="button"
-                                  className="product-admin-attribute-remove"
-                                  title="Eliminar característica"
-                                  onClick={() =>
-                                    handleRemoveAttribute(
-                                      product.id,
-                                      attributeIndex
-                                    )
-                                  }
-                                >
-                                  ×
-                                </button>
-                              </div>
-
-                              <div className="product-admin-attribute-grid">
-                                <div className="product-admin-attribute-type">
-                                  <label>Tipo</label>
-
-                                  <select
-                                    value={
-                                      attribute.type ||
-                                      "info"
-                                    }
-                                    onChange={event =>
-                                      handleAttributeChange(
-                                        product.id,
-                                        attributeIndex,
-                                        "type",
-                                        event.target.value
-                                      )
-                                    }
-                                  >
-                                    <option value="info">
-                                      Información
-                                    </option>
-
-                                    <option value="select">
-                                      El cliente debe elegir
-                                    </option>
-                                  </select>
-                                </div>
-
-                                {attribute.type !== "select" && (
-                                  <div className="product-admin-attribute-value">
-                                    <label>Valor</label>
-
-                                    <input
-                                      type="text"
-                                      value={
-                                        attribute.value || ""
-                                      }
-                                      onChange={event =>
-                                        handleAttributeChange(
-                                          product.id,
-                                          attributeIndex,
-                                          "value",
-                                          event.target.value
-                                        )
-                                      }
-                                    />
-                                  </div>
-                                )}
-                              </div>
-
-                              {attribute.type === "select" && (
-                                <div className="product-admin-options">
-                                  <label>
-                                    Opciones disponibles
-                                  </label>
-
-                                  <div className="product-admin-options-list">
-                                    {(attribute.options || []).map(
-                                      (option, optionIndex) => (
-                                        <div
-                                          key={optionIndex}
-                                          className="product-admin-option-row"
-                                        >
-                                          <span>
-                                            {optionIndex + 1}
-                                          </span>
-
-                                          <input
-                                            type="text"
-                                            value={option}
-                                            placeholder="Escribí una opción"
-                                            onChange={event =>
-                                              handleOptionChange(
-                                                product.id,
-                                                attributeIndex,
-                                                optionIndex,
-                                                event.target.value
-                                              )
-                                            }
-                                          />
-
-                                          <button
-                                            type="button"
-                                            title="Eliminar opción"
-                                            onClick={() =>
-                                              handleRemoveOption(
-                                                product.id,
-                                                attributeIndex,
-                                                optionIndex
-                                              )
-                                            }
-                                          >
-                                            ×
-                                          </button>
-                                        </div>
-                                      )
-                                    )}
-                                  </div>
-
-                                  <button
-                                    type="button"
-                                    className="product-admin-add-option"
-                                    onClick={() =>
-                                      handleAddOption(
-                                        product.id,
-                                        attributeIndex
-                                      )
-                                    }
-                                  >
-                                    ＋ Agregar opción
-                                  </button>
-
-                                  <label className="product-admin-required">
-                                    <input
-                                      type="checkbox"
-                                      checked={
-                                        attribute.required !== false
-                                      }
-                                      onChange={event =>
-                                        handleAttributeChange(
-                                          product.id,
-                                          attributeIndex,
-                                          "required",
-                                          event.target.checked
-                                        )
-                                      }
-                                    />
-
-                                    <span>
-                                      El cliente debe elegir
-                                      una opción
-                                    </span>
-                                  </label>
-                                </div>
-                              )}
-                            </div>
-                          )
-                        )}
-                      </div>
-                    </section>
-                  )}
+                  <ProductAttributeFields attributes={product.attributes}
+                    onChange={attributes => handleChange(product.id, "attributes", attributes)} />
 
                   {/* ESTADO */}
                   <div className="product-field product-status-field">

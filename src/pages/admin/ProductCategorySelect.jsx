@@ -1,3 +1,5 @@
+import { useState } from "react"
+import { searchWords } from "../../utils/commerce"
 import "./ProductCategorySelect.css"
 
 function ProductCategorySelect({
@@ -5,7 +7,8 @@ function ProductCategorySelect({
   value,
   onChange,
   categoryState,
-  disabled = false
+  disabled = false,
+  searchable = false
 }) {
   const {
     categories,
@@ -14,7 +17,16 @@ function ProductCategorySelect({
     retry
   } = categoryState
 
+  const [search, setSearch] = useState("")
   const selectedValue = String(value ?? "")
+  const terms = searchWords(search)
+  const visibleCategories = searchable && terms.length
+    ? categories.filter(category => {
+        if (category.slug === selectedValue) return true
+        const words = searchWords(`${category.name || ""} ${category.slug}`)
+        return terms.every(term => words.some(word => word.includes(term)))
+      })
+    : categories
 
   const unknown =
     !loading &&
@@ -46,6 +58,11 @@ function ProductCategorySelect({
 
   return (
     <>
+      {searchable && categories.length > 1 && !loading && !error && (
+        <input className="product-category-search" type="search" value={search}
+          aria-label="Filtrar categorías" placeholder="Filtrar categorías"
+          disabled={disabled} onChange={event => setSearch(event.target.value)} />
+      )}
       <select
         id={id}
         className="product-category-select"
@@ -59,9 +76,10 @@ function ProductCategorySelect({
         }
         aria-invalid={unknown || undefined}
         aria-describedby={hintId}
-        onChange={event =>
+        onChange={event => {
+          setSearch("")
           onChange(event.target.value)
-        }
+        }}
       >
         <option value="">
           {placeholder}
@@ -76,7 +94,11 @@ function ProductCategorySelect({
           </option>
         )}
 
-        {categories.map(category => (
+        {searchable && terms.length > 0 && visibleCategories.length === 0 && (
+          <option disabled>Sin categorías que coincidan</option>
+        )}
+
+        {visibleCategories.map(category => (
           <option
             key={category.id}
             value={category.slug}

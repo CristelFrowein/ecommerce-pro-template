@@ -2,6 +2,7 @@ import { test } from "node:test"
 import assert from "node:assert/strict"
 import { quoteOrder, offerInfo, catalogFields, nextFulfillment } from "../src/utils/commerce.js"
 import { parseProductSheet, buildImportPreview, IMPORT_FIELDS } from "../src/utils/productExcelImport.js"
+import { emptyProductFilters, productMatchesAdminFilters } from "../src/utils/productAdminFilters.js"
 import { inventoryLines, inventoryPatch, reservationOnPayment } from "../server/inventory.js"
 import { buildOrderItems } from "../server/checkoutValidation.js"
 import { reconcilePayment } from "../server/paymentUtils.js"
@@ -87,6 +88,50 @@ test("importar una exportación encuentra el producto por ID o SKU y conserva va
   assert.deepEqual(preview(values).product.variants, product.variants)
   assert.equal(preview({ ...values, id: "" }).existing.id, product.id)
   assert.equal(preview({ ...values, id: "otro" }).status, "review")
+})
+
+test("la vista previa puede agregar características y stock por color a un Excel básico", () => {
+  const rows = parseProductSheet([["Nombre", "Precio"], ["Remera nueva", 1000]])
+  const categories = [{ name: "Ropa", slug: "ropa" }]
+  const edits = {
+    attributes: [
+      { name: "Color", type: "select", options: [" Negro ", ""], required: true },
+      { name: "Garantía", type: "info", value: "6 meses" }
+    ],
+    variants: [{ id: "negro", options: { Color: "Negro" }, stock: 4, sku: "NEG" }],
+    featured: true
+  }
+  const [result] = buildImportPreview(rows, [], categories, "ropa", { 2: { edits } }, new Map())
+  assert.equal(result.status, "new")
+  assert.deepEqual(result.changes.attributes[0].options, ["Negro"])
+  assert.equal(result.changes.attributes[1].value, "6 meses")
+  assert.equal(result.changes.variants[0].options.Color, "Negro")
+  assert.equal(result.changes.stock, 4)
+  assert.equal(result.changes.featured, true)
+
+  const [unfinished] = buildImportPreview(rows, [], categories, "ropa", {
+    2: { edits: { ...edits, attributes: [{ name: "Color", type: "select", options: [""] }] } }
+  }, new Map())
+  assert.equal(unfinished.status, "invalid")
+
+  const update = parseProductSheet([["Nombre", "Precio"], [result.product.name, 1200]])
+  const [preserved] = buildImportPreview(update, [{ ...result.product, id: "importado" }], categories, "ropa", {}, new Map())
+  assert.equal(preserved.status, "price")
+  assert.deepEqual(preserved.product.attributes, result.product.attributes)
+  assert.deepEqual(preserved.product.variants, result.product.variants)
+  assert.ok(!Object.hasOwn(preserved.changes, "variants"))
+})
+
+test("los filtros encuentran productos antiguos por SKU de variante y stock disponible", () => {
+  const filters = { ...emptyProductFilters, search: "basica REM-L", category: "ropa",
+    status: "active", stock: "available", features: "with-options" }
+  const legacy = { ...product, active: undefined, stock: 0 }
+  assert.equal(productMatchesAdminFilters(legacy, filters), true)
+  assert.equal(productMatchesAdminFilters({ ...legacy, active: false }, filters), false)
+  assert.equal(productMatchesAdminFilters({ ...legacy, category: "otros" }, filters), false)
+  assert.equal(productMatchesAdminFilters({
+    ...legacy, variants: legacy.variants.map(variant => ({ ...variant, stock: 0 }))
+  }, filters), false)
 })
 
 test("seguimiento diferencia retiro y envío, y SEO escapa atributos y JSON", () => {

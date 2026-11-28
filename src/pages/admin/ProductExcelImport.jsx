@@ -10,9 +10,11 @@ import {
 } from "../../services/productImportService"
 import {
   buildImportPreview, IMPORT_FIELDS, IMPORT_STATUS, importConflicts,
-  matchesImportSearch, readProductExcel, searchText
+  importProductList, matchesImportSearch, readProductExcel, searchText
 } from "../../utils/productExcelImport"
 import { formatMoney } from "../../utils/cartUtils"
+import ProductAttributeFields from "./ProductAttributeFields"
+import ProductCommerceFields from "./ProductCommerceFields"
 import ProductCategorySelect from "./ProductCategorySelect"
 import "./ProductExcelImport.css"
 
@@ -39,6 +41,27 @@ function ImportRow({ row, products, categoryName, selected, conflicts, onSelect,
   function valueFor(field) {
     return options.edits?.[field] ?? row.product?.[field] ??
       (source[field] !== "" && (field !== "name" || !existing) ? source[field] : existing?.[field]) ?? ""
+  }
+
+  function editorList(field) {
+    try {
+      return importProductList(field, source, existing, options.edits)
+        .filter(item => item && typeof item === "object")
+    } catch {
+      return []
+    }
+  }
+
+  const attributes = editorOpen ? editorList("attributes").filter(item =>
+    item.type !== "select" || Array.isArray(item.options)) : []
+  const commerce = {
+    attributes,
+    variants: editorOpen ? editorList("variants") : [],
+    sku: valueFor("sku"),
+    oldPrice: valueFor("oldPrice"),
+    offerFrom: valueFor("offerFrom"),
+    offerTo: valueFor("offerTo"),
+    featured: ["si", "true", "1", "activo", "activa"].includes(searchText(valueFor("featured")))
   }
 
   return (
@@ -121,7 +144,7 @@ function ImportRow({ row, products, categoryName, selected, conflicts, onSelect,
                   Deshacer asignación a {categoryName}
                 </button>
               )}
-              {status !== "review" && IMPORT_FIELDS.filter(([field]) => field !== "category").map(([field, label]) => {
+              {status !== "review" && IMPORT_FIELDS.filter(([field]) => ["name", "price", "stock", "image", "description", "active", "images"].includes(field)).map(([field, label]) => {
                 const value = valueFor(field)
                 if (field === "active") {
                   return (
@@ -140,8 +163,9 @@ function ImportRow({ row, products, categoryName, selected, conflicts, onSelect,
                 return (
                   <label key={field}>
                     {label}
-                    {field === "description"
-                      ? <textarea rows={2} value={value} onChange={event => edit(field, event.target.value)} />
+                    {field === "description" || field === "images"
+                      ? <textarea rows={2} value={Array.isArray(value) ? JSON.stringify(value) : value}
+                          onChange={event => edit(field, event.target.value)} />
                       : <input
                           value={value}
                           inputMode={field === "price" ? "decimal" : field === "stock" ? "numeric" : undefined}
@@ -150,6 +174,10 @@ function ImportRow({ row, products, categoryName, selected, conflicts, onSelect,
                   </label>
                 )
               })}
+              {status !== "review" && <>
+                <ProductAttributeFields attributes={attributes} onChange={value => edit("attributes", value)} />
+                <ProductCommerceFields product={commerce} onChange={edit} />
+              </>}
             </div>}
           </details>
         )}
@@ -168,6 +196,7 @@ export default function ProductExcelImport() {
   const [selected, setSelected] = useState(new Set())
   const [saved, setSaved] = useState(EMPTY_SAVED)
   const [search, setSearch] = useState("")
+  const [statusFilter, setStatusFilter] = useState("")
   const [page, setPage] = useState(0)
   const [busy, setBusy] = useState("")
   const [error, setError] = useState("")
@@ -184,8 +213,11 @@ export default function ProductExcelImport() {
     : [], [data, categoryState.categories, category, rowOptions, saved])
   const matchingRows = useMemo(() => {
     const terms = searchText(search).split(" ").filter(Boolean)
-    return terms.length ? preview.filter(row => matchesImportSearch(row, terms, categoryName)) : preview
-  }, [preview, search, categoryName])
+    return preview.filter(row =>
+      (!statusFilter || row.status === statusFilter) &&
+      (!terms.length || matchesImportSearch(row, terms, categoryName))
+    )
+  }, [preview, search, statusFilter, categoryName])
   const marked = preview.filter(row => row.selectable && selected.has(row.number))
   const conflicts = importConflicts(marked)
   const pages = Math.max(1, Math.ceil(matchingRows.length / PAGE_SIZE))
@@ -200,6 +232,7 @@ export default function ProductExcelImport() {
     setRowOptions({})
     setSelected(new Set())
     setSaved(EMPTY_SAVED)
+    setStatusFilter("")
     setPage(0)
     setError("")
     setProgress(null)
@@ -339,6 +372,7 @@ export default function ProductExcelImport() {
               Usá la primera hoja con encabezados. Para dar de alta productos, completá nombre y precio.
               También podés incluir categoría, stock, imagen, descripción y activo (Sí/No).
               Las celdas vacías conservan los valores existentes. Las filas sin categoría usan el destino elegido.
+              Abrí una fila en la vista previa para agregar características, variantes u ofertas.
             </p>
           </details>
           {file && (
@@ -402,6 +436,17 @@ export default function ProductExcelImport() {
                 />
               </div>
             </div>
+            <label className="pro-import-status-filter">
+              Estado de la fila
+              <select value={statusFilter} onChange={event => {
+                setStatusFilter(event.target.value)
+                setPage(0)
+              }}>
+                <option value="">Todos los estados</option>
+                {Object.entries(IMPORT_STATUS).map(([value, label]) =>
+                  <option key={value} value={value}>{label}</option>)}
+              </select>
+            </label>
             <div className="pro-import-actions">
               <button
                 className="pro-import-button pro-import-button--secondary"
@@ -411,7 +456,7 @@ export default function ProductExcelImport() {
                   ...previous,
                   ...matchingRows.filter(row => row.selectable && row.existing).map(row => row.number)
                 ]))}
-              >Marcar actualizaciones{searchText(search) && " filtradas"}</button>
+              >Marcar actualizaciones{(statusFilter || searchText(search)) && " filtradas"}</button>
               <button className="pro-import-button pro-import-button--quiet" type="button" disabled={!marked.length} onClick={() => setSelected(new Set())}>
                 Limpiar selección
               </button>
@@ -424,7 +469,7 @@ export default function ProductExcelImport() {
             </div>
           </div>
           {markedInSearch < marked.length && (
-            <p className="pro-import-selection-note" role="status">La selección incluye filas fuera de la búsqueda.</p>
+            <p className="pro-import-selection-note" role="status">La selección incluye filas fuera de los filtros.</p>
           )}
           {conflicts.size > 0 && (
             <p className="pro-import-notice pro-import-notice--error" role="alert">
