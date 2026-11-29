@@ -6,6 +6,7 @@ import { CartProvider } from "./context/CartProvider.jsx"
 
 import { storeConfig } from "./config/storeConfig"
 import { getStoreName } from "./utils/storeUtils"
+import { missingFirebaseSetup } from "./services/firebase"
 
 import "./index.css"
 
@@ -58,12 +59,20 @@ if (faviconLink) {
 // APLICACIÓN
 // ==============================
 
-ReactDOM.createRoot(
-  document.getElementById("root")
-).render(
-  <React.StrictMode>
-    <CartProvider>
-      <App />
-    </CartProvider>
-  </React.StrictMode>
+ReactDOM.createRoot(document.getElementById("root")).render(
+  missingFirebaseSetup.length > 0 ? (
+    <main className="container store-setup-message">
+      <h1>{import.meta.env.DEV ? "Falta configurar Firebase" : "La tienda no está disponible por el momento"}</h1>
+      {import.meta.env.DEV && <>
+        <p>Completá estas variables en .env.local y reiniciá el servidor de desarrollo.</p>
+        <ul>{missingFirebaseSetup.map(key => <li key={key}><code>{key}</code></li>)}</ul>
+      </>}
+    </main>
+  ) : (
+    <React.StrictMode>
+      <CartProvider>
+        <App />
+      </CartProvider>
+    </React.StrictMode>
+  )
 )

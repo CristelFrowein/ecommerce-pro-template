@@ -1,10 +1,10 @@
 import { initializeApp } from "firebase/app"
 import { connectAuthEmulator, getAuth } from "firebase/auth"
 import { connectFirestoreEmulator, getFirestore } from "firebase/firestore"
-
-
+import { missingFirebaseWebVariables } from "../config/firebaseWebEnvironment"
 
 const env = import.meta.env
+export const missingFirebaseSetup = missingFirebaseWebVariables(env)
 const firebaseConfig = {
   apiKey: env.VITE_FIREBASE_API_KEY,
   authDomain: env.VITE_FIREBASE_AUTH_DOMAIN,
@@ -14,7 +14,7 @@ const firebaseConfig = {
   appId: env.VITE_FIREBASE_APP_ID
 }
 
-const app = initializeApp(firebaseConfig.projectId ? firebaseConfig : {
+const app = initializeApp(missingFirebaseSetup.length === 0 ? firebaseConfig : {
   projectId: "demo-ecommerce-pro", apiKey: "demo-unconfigured", authDomain: "demo-ecommerce-pro.firebaseapp.com"
 })
 

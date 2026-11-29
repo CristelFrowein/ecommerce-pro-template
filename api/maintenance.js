@@ -11,7 +11,8 @@ export default async function handler(req, res) {
   }
   try {
     const db = getAdminDb()
-    const [result, indexed] = await Promise.all([sweepReservations(db, 75), updateCatalogPrices(db, 300)])
+    const [result, indexed] = await Promise.all([sweepReservations(db, 25, 6), updateCatalogPrices(db, 300)])
+    if (result.errors || result.review) console.warn("Reservas que requieren revisión", result)
     return res.status(result.errors ? 503 : 200).json({ ...result, indexed })
   } catch (error) {
     console.error("Error ejecutando mantenimiento", error.message)

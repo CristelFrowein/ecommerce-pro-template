@@ -8,7 +8,9 @@
     "build": "vite build",
     "lint": "eslint .",
     "preview": "vite preview",
-    "test": "node --test"
+    "test": "node --test",
+    "check:setup": "node scripts/check-setup.mjs",
+    "configure:maintenance": "node scripts/configure-maintenance.mjs"
   },
   "dependencies": {
     "firebase": "^12.10.0",

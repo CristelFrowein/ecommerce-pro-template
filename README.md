@@ -26,8 +26,8 @@ El diseño, la identidad visual y las funcionalidades de cada implementación se
 - Administración de categorías y banners.
 - Visualización de pedidos y datos del cliente.
 - Búsqueda y filtrado de pedidos por estado.
-- Acciones para completar o cancelar pedidos pendientes.
-- Descuento de stock al completar un pedido.
+- Acciones para preparar, completar o cancelar pedidos.
+- Gestión del inventario disponible y reservado.
 
 ## Tecnologías
 
@@ -39,13 +39,15 @@ El diseño, la identidad visual y las funcionalidades de cada implementación se
 - React Icons
 - React Toastify
 
-## Alcance de la demo
+## Instalación y entrega
 
-Esta versión permite recorrer el catálogo, seleccionar productos y probar el flujo de pedidos mediante WhatsApp. No procesa pagos en línea.
+Usá [la guía de puesta en marcha](docs/puesta-en-marcha.md) para preparar una tienda,
+configurar Firebase y Vercel, probar Mercado Pago y verificar el flujo desde el pedido hasta la entrega.
 
-Los pedidos pendientes no reservan stock. La disponibilidad se actualiza al marcar un pedido como completado desde el panel de administración.
-
-El acceso administrativo es demostrativo. Las implementaciones para clientes contemplan la autenticación y los permisos correspondientes antes de su puesta en producción.
+El checkout web puede operar por WhatsApp o con Mercado Pago en modo prueba o producción.
+Mercado Pago reserva el stock al iniciar el pago. Los pedidos por WhatsApp descuentan el
+stock al empezar a prepararlos. El seguimiento es privado y el panel requiere una cuenta
+de Firebase Auth con permiso de administrador.
 
 ## Desarrollo y consultas
 

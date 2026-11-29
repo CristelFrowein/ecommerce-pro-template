@@ -74,3 +74,14 @@ color:inherit;
   margin: auto;
 }
 
+
+.store-setup-message {
+  display: grid;
+  gap: var(--spacing-md);
+  padding-block: var(--spacing-xl);
+}
+
+.store-setup-message ul {
+  padding-left: var(--spacing-lg);
+  overflow-wrap: anywhere;
+}
