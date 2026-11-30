@@ -514,3 +514,12 @@
 
   font-size: 13px;
 }
+
+
+.checkout-box #checkout-notes {
+  height: 100px;
+  resize: none;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-primary, #6b705c) var(--color-surface, #ede6dd);
+}
