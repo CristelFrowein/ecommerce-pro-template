@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 
 import { getHomeProducts } from "../../services/productService"
 import { subscribeContent } from "../../services/contentService"
@@ -10,7 +10,40 @@ import RecentlyViewed from "../../components/RecentlyViewed/RecentlyViewed"
 
 import "./Home.css"
 
+function moveCardImage(event) {
+  if (event.pointerType !== "mouse" || !window.matchMedia(
+    "(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)"
+  ).matches) return
+
+  const card = event.currentTarget
+  const { left, top, width, height } = card.getBoundingClientRect()
+  const x = (event.clientX - left) / width - .5
+  const y = (event.clientY - top) / height - .5
+
+  card.style.setProperty("--home-image-x", `${x * 12}px`)
+  card.style.setProperty("--home-image-y", `${y * 9}px`)
+}
+
+function resetCardImage(event) {
+  event.currentTarget.style.removeProperty("--home-image-x")
+  event.currentTarget.style.removeProperty("--home-image-y")
+}
+
+function HomeCard({ children }) {
+  return (
+    <div
+      className="home-card"
+      data-home-reveal="card"
+      onPointerMove={moveCardImage}
+      onPointerLeave={resetCardImage}
+    >
+      {children}
+    </div>
+  )
+}
+
 function Home() {
+  const sections = useRef(null)
   const [categories, setCategories] = useState([])
   const [products, setProducts] = useState([])
   const [offers, setOffers] = useState([])
@@ -74,27 +107,45 @@ function Home() {
     }
   }, [])
 
+  useEffect(() => {
+    if (!("IntersectionObserver" in window)) return
+
+    const motion = window.matchMedia("(prefers-reduced-motion: no-preference)")
+    const observer = new IntersectionObserver(entries => {
+      for (const { target, isIntersecting, intersectionRatio } of entries) {
+        if (!isIntersecting || intersectionRatio < .06) continue
+        if (motion.matches) target.dataset.homeEntered = "true"
+        observer.unobserve(target)
+      }
+    }, { rootMargin: "0px 0px -6% 0px", threshold: .06 })
+
+    for (const element of sections.current.querySelectorAll("[data-home-reveal]:not([data-home-entered])")) {
+      observer.observe(element)
+    }
+
+    return () => observer.disconnect()
+  }, [categories, products, offers])
+
   return (
     <div className="home-page">
       <Hero />
 
-      <div className="container">
+      <div className="container" ref={sections}>
         {categoriesError && (
           <p role="alert">{categoriesError}</p>
         )}
 
         {categories.length > 0 && (
           <section className="home-section">
-            <h2 className="section-title">
+            <h2 className="section-title" data-home-reveal="heading">
               Categorías
             </h2>
 
             <div className="categories-grid">
               {categories.map(category => (
-                <CategoryCard
-                  key={category.id}
-                  category={category}
-                />
+                <HomeCard key={category.id}>
+                  <CategoryCard category={category} />
+                </HomeCard>
               ))}
             </div>
           </section>
@@ -103,9 +154,10 @@ function Home() {
         <section
           id="productos"
           className="home-section"
-          style={{ scrollMarginTop: "180px" }}
+          tabIndex={-1}
+          aria-labelledby="home-featured-title"
         >
-          <h2 className="section-title">
+          <h2 id="home-featured-title" className="section-title" data-home-reveal="heading">
             Productos destacados
           </h2>
 
@@ -129,26 +181,24 @@ function Home() {
 
           <div className="products-grid">
             {products.map(product => (
-              <ProductCard
-                key={product.id}
-                product={product}
-              />
+              <HomeCard key={product.id}>
+                <ProductCard product={product} />
+              </HomeCard>
             ))}
           </div>
         </section>
 
         {offers.length > 0 && (
-          <section className="home-section">
-            <h2 className="section-title">
+          <section className="home-section home-offers" aria-labelledby="home-offers-title">
+            <h2 id="home-offers-title" className="section-title" data-home-reveal="heading">
               Ofertas
             </h2>
 
             <div className="products-grid">
               {offers.map(product => (
-                <ProductCard
-                  key={product.id}
-                  product={product}
-                />
+                <HomeCard key={product.id}>
+                  <ProductCard product={product} />
+                </HomeCard>
               ))}
             </div>
           </section>

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react"
+import { FiArrowDownRight } from "react-icons/fi"
 
 import { subscribeContent } from "../../services/contentService"
 
@@ -39,6 +40,7 @@ function Hero() {
       "(prefers-reduced-motion: reduce)"
     ).matches
 
+    section.focus({ preventScroll: true })
     section.scrollIntoView({
       behavior: reducedMotion ? "auto" : "smooth",
       block: "start"
@@ -54,16 +56,19 @@ function Hero() {
   }
 
   return (
-    <section
-      className="hero"
-      style={{
-        backgroundImage:
-          `linear-gradient(rgba(0,0,0,0.45), rgba(0,0,0,0.45)), ` +
-          `url(${JSON.stringify(banner.image)})`
-      }}
-    >
+    <section className="hero" aria-labelledby="home-hero-title">
+      <div className="hero-media" aria-hidden="true">
+        <img
+          key={banner.image}
+          src={banner.image}
+          alt=""
+          fetchPriority="high"
+          onLoad={event => { event.currentTarget.dataset.loaded = "true" }}
+        />
+      </div>
+
       <div className="hero-content">
-        <h1>{banner.title}</h1>
+        <h1 id="home-hero-title">{banner.title}</h1>
 
         {banner.subtitle && (
           <p>{banner.subtitle}</p>
@@ -76,6 +81,7 @@ function Hero() {
             onClick={scrollToProducts}
           >
             {banner.buttonText}
+            <FiArrowDownRight aria-hidden="true" />
           </button>
         )}
       </div>
