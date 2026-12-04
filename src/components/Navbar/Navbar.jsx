@@ -20,11 +20,9 @@ import {
   FiX
 } from "react-icons/fi"
 
-import { storeConfig } from "../../config/storeConfig"
 import { CartContext } from "../../context/CartContext"
 import { useFavorites } from "../../hooks/useFavorites"
 import { subscribeContent } from "../../services/contentService"
-import { getStoreName } from "../../utils/storeUtils"
 
 import "./Navbar.css"
 
@@ -126,8 +124,6 @@ function Navbar() {
   const { cart } = useContext(CartContext)
   const { favoritesCount } = useFavorites()
 
-  const storeName = getStoreName()
-
   const cartCount = cart.reduce(
     (total, item) => total + item.quantity,
     0
@@ -225,32 +221,18 @@ function Navbar() {
           to="/"
           className="logo"
           onClick={() => setOpen(false)}
-          style={{
-            display: "inline-flex",
-            alignItems: "center",
-            gap: "8px"
-          }}
         >
-          {storeConfig.logo && (
-            <img
-              key={storeConfig.logo}
-              src={storeConfig.logo}
-              alt=""
-              width={34}
-              height={34}
-              style={{
-                objectFit: "contain",
-                flexShrink: 0
-              }}
-              onError={event => {
-                event.currentTarget.style.display = "none"
-              }}
-            />
-          )}
-
-          <span style={{ minWidth: 0 }}>
-            {storeName}
-          </span>
+          <img
+            src="/demo-store-pro.svg"
+            alt="Demo Store PRO"
+            width={157}
+            height={34}
+            style={{
+              display: "block",
+              maxWidth: "100%",
+              height: "auto"
+            }}
+          />
         </Link>
 
         <NavbarSearch
