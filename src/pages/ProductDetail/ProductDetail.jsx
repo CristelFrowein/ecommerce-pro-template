@@ -1,6 +1,7 @@
 import { findVariant, offerInfo, selectionKey } from "../../utils/commerce"
 import { useEffect, useRef, useState } from "react"
 import { Link, useParams } from "react-router-dom"
+import { FiHeart, FiMaximize2, FiShare2, FiShoppingBag } from "react-icons/fi"
 
 import {
   collection,
@@ -16,8 +17,10 @@ import { toast } from "react-toastify"
 
 import { db } from "../../services/firebase"
 import { useCart } from "../../hooks/useCart"
+import { useFavorites } from "../../hooks/useFavorites"
 import { recordProductView } from "../../hooks/useRecentlyViewed"
 
+import PageLoader from "../../components/PageLoader/PageLoader"
 import ProductImageModal from "../../components/ProductImageModal/ProductImageModal"
 import RelatedProducts from "./RelatedProducts"
 
@@ -101,38 +104,31 @@ function GalleryImage({
     )
   }
 
-  return (
+  const image = (
     <img
       src={src}
       alt={alt}
-      className={
-        thumbnail
-          ? undefined
-          : "product-gallery-main-image"
-      }
+      className={thumbnail ? undefined : "product-gallery-main-image"}
       decoding="async"
       draggable={false}
       onError={() => setFailed(true)}
-      onClick={onOpen}
-      role={onOpen ? "button" : undefined}
-      tabIndex={onOpen ? 0 : undefined}
-      aria-label={
-        onOpen ? `Ampliar imagen de ${alt}` : undefined
-      }
-      onKeyDown={
-        onOpen
-          ? event => {
-              if (
-                event.key === "Enter" ||
-                event.key === " "
-              ) {
-                event.preventDefault()
-                onOpen()
-              }
-            }
-          : undefined
-      }
     />
+  )
+
+  if (!onOpen) return image
+
+  return (
+    <button
+      type="button"
+      className="product-gallery-trigger"
+      aria-label={`Ampliar imagen de ${alt}`}
+      onClick={onOpen}
+    >
+      {image}
+      <span className="product-gallery-zoom" aria-hidden="true">
+        <FiMaximize2 />
+      </span>
+    </button>
   )
 }
 
@@ -285,6 +281,7 @@ function ProductDetail() {
 
 function ProductDetailContent({ id }) {
   const { cart, addItemsToCart } = useCart()
+  const { isFavorite, toggleFavorite } = useFavorites()
 
   const [product, setProduct] = useState(null)
   const [related, setRelated] = useState([])
@@ -703,12 +700,7 @@ function ProductDetailContent({ id }) {
   // ESTADOS DE CARGA
 
   if (loading) {
-    return (
-      <div className="product-detail-loading container">
-        <div className="product-loading-spinner">⏳</div>
-        <p>Cargando producto...</p>
-      </div>
-    )
+    return <PageLoader label="Cargando producto" />
   }
 
   if (error || !product) {
@@ -727,6 +719,8 @@ function ProductDetailContent({ id }) {
 
   const isAvailable =
     product.active !== false && stock > 0
+
+  const favorite = isFavorite(product.id)
 
   const informativeAttributes =
     Array.isArray(product.attributes)
@@ -758,6 +752,10 @@ function ProductDetailContent({ id }) {
   const noOptions =
     selectableAttributes.length === 0
 
+  const productUrl = `${window.location.origin}/producto/${encodeURIComponent(product.id)}`
+  const shareMessage = `Mirá este producto: ${product.name}\n${productUrl}`
+  const shareUrl = `https://wa.me/?text=${encodeURIComponent(shareMessage)}`
+
   return (
     <main className="product-detail container">
       <nav
@@ -765,18 +763,18 @@ function ProductDetailContent({ id }) {
         aria-label="Navegación"
       >
         <Link to="/">Inicio</Link>
-        <span>›</span>
+        <span aria-hidden="true">›</span>
 
         {product.category && (
           <>
             <Link to={`/categoria/${product.category}`}>
               {product.category}
             </Link>
-            <span>›</span>
+            <span aria-hidden="true">›</span>
           </>
         )}
 
-        <strong>{product.name}</strong>
+        <strong aria-current="page">{product.name}</strong>
       </nav>
 
       <section className="product-detail-card">
@@ -823,12 +821,6 @@ function ProductDetailContent({ id }) {
               ))}
             </div>
           )}
-
-          {images.length > 0 && (
-            <p className="product-gallery-hint">
-              Tocá una imagen disponible para ampliarla.
-            </p>
-          )}
         </div>
 
         {/* INFORMACIÓN */}
@@ -839,13 +831,45 @@ function ProductDetailContent({ id }) {
             </span>
           )}
 
-          <h1>{product.name}</h1>
+          <div className="product-detail-heading">
+            <h1>{product.name}</h1>
+
+            <div className="product-detail-actions">
+              <button
+                type="button"
+                className="product-detail-favorite"
+                aria-label={`Favorito: ${product.name}`}
+                aria-pressed={favorite}
+                title={favorite ? "Quitar de favoritos" : "Agregar a favoritos"}
+                onClick={() => {
+                  const result = toggleFavorite(product.id)
+                  if (!result.ok) toast.warning(result.message)
+                }}
+              >
+                <FiHeart aria-hidden="true" />
+              </button>
+
+              <a
+                className="product-detail-share"
+                href={shareUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Compartir producto por WhatsApp, se abre en otra pestaña"
+                title="Compartir por WhatsApp"
+              >
+                <FiShare2 aria-hidden="true" />
+              </a>
+            </div>
+          </div>
 
           <div className="product-price-block">
-            {offer.oldPrice && <del>{formatMoney(offer.oldPrice)}</del>}
-            <span className="product-detail-price">
-              {formatMoney(offer.price)}
-            </span>
+            {offer.oldPrice > 0 && <del>{formatMoney(offer.oldPrice)}</del>}
+            <div className="product-current-price">
+              <span className="product-detail-price">{formatMoney(offer.price)}</span>
+              {offer.discount > 0 && (
+                <span className="product-detail-discount">-{offer.discount}%</span>
+              )}
+            </div>
           </div>
 
           {descriptionList.length > 0 && (
@@ -897,11 +921,7 @@ function ProductDetailContent({ id }) {
                   : "Elegí tus opciones"}
               </h2>
 
-              <p>
-                {noOptions
-                  ? "Indicá cuántas unidades querés."
-                  : "Indicá cuántas unidades querés de cada opción."}
-              </p>
+              {!noOptions && <p>Indicá cuántas unidades querés de cada opción.</p>}
             </div>
 
             {/* SIN OPCIONES */}
@@ -1214,86 +1234,59 @@ function ProductDetailContent({ id }) {
                 <strong>{formatMoney(subtotal)}</strong>
               </div>
             </div>
+
+            <div className="purchase-action">
+              <div
+                className={`product-detail-stock ${
+                  isAvailable ? "available" : "unavailable"
+                }`}
+              >
+                <span className="stock-dot" />
+
+                <span>
+                  {!isAvailable
+                    ? "Sin stock"
+                    : available <= 0
+                      ? "Ya agregaste todo el stock disponible"
+                      : `Disponible${
+                          stock <= 5
+                            ? ` · Últimas ${stock} unidades`
+                            : ""
+                        }`}
+                </span>
+              </div>
+
+              <button
+                type="button"
+                className="product-detail-add-button"
+                disabled={!canAdd}
+                onClick={handleAdd}
+              >
+                {!isAvailable
+                  ? "Producto sin stock"
+                  : available <= 0
+                    ? "Stock máximo en el carrito"
+                    : totalQuantity <= 0
+                      ? "Elegí una cantidad"
+                      : totalQuantity > available
+                        ? "Revisá las cantidades"
+                        : `Agregar ${totalQuantity} ${
+                            totalQuantity === 1
+                              ? "unidad"
+                              : "unidades"
+                          } al carrito`}
+                <FiShoppingBag aria-hidden="true" />
+              </button>
+
+              {isAvailable && (
+                <p>Verificamos el stock al registrar el pedido.</p>
+              )}
+            </div>
           </section>
-
-          {/* DISPONIBILIDAD */}
-          <div
-            className={`product-detail-stock ${
-              isAvailable ? "available" : "unavailable"
-            }`}
-          >
-            <span className="stock-dot" />
-
-            <span>
-              {!isAvailable
-                ? "Sin stock"
-                : available <= 0
-                  ? "Ya agregaste todo el stock disponible"
-                  : `Disponible${
-                      stock <= 5
-                        ? ` · Últimas ${stock} unidades`
-                        : ""
-                    }`}
-            </span>
-          </div>
-
-          {/* AGREGAR AL CARRITO */}
-          <button
-            type="button"
-            className="product-detail-add-button"
-            disabled={!canAdd}
-            onClick={handleAdd}
-          >
-            {!isAvailable
-              ? "Producto sin stock"
-              : available <= 0
-                ? "Stock máximo en el carrito"
-                : totalQuantity <= 0
-                  ? "Elegí una cantidad"
-                  : totalQuantity > available
-                    ? "Revisá las cantidades"
-                    : `Agregar ${totalQuantity} ${
-                        totalQuantity === 1
-                          ? "unidad"
-                          : "unidades"
-                      } al carrito 🛒`}
-          </button>
-
-          <div className="product-detail-benefits">
-            <div className="product-benefit">
-              <span>🛒</span>
-
-              <div>
-                <strong>Compra fácil</strong>
-                <p>
-                  Elegí tus opciones y agregalas juntas
-                  al carrito.
-                </p>
-              </div>
-            </div>
-
-            <div className="product-benefit">
-              <span>✓</span>
-
-              <div>
-                <strong>Disponibilidad</strong>
-                <p>
-                  Verificamos el stock al registrar el pedido.
-                </p>
-              </div>
-            </div>
-          </div>
         </div>
       </section>
 
       {/* PRODUCTOS RELACIONADOS */}
-      <div className="product-share">
-        <button type="button" onClick={async () => {
-          const url = `${window.location.origin}/producto/${encodeURIComponent(product.id)}`
-          try { await navigator.clipboard.writeText(url); toast.success("Enlace copiado.") }
-          catch { window.prompt("Enlace del producto", url) }
-        }}>Copiar enlace del producto</button>
-      </div>
       <RelatedProducts products={related} />
 
       {/* GALERÍA AMPLIADA */}

@@ -10,6 +10,27 @@ import { missingFirebaseSetup } from "./services/firebase"
 
 import "./index.css"
 
+if (import.meta.env.PROD) {
+  const reloadKey = "store:preload-reload"
+  const retryWindow = 30_000
+
+  window.addEventListener("vite:preloadError", event => {
+    if (!navigator.onLine) return
+
+    try {
+      const now = Date.now()
+      const lastReload = Number(window.sessionStorage.getItem(reloadKey) || 0)
+      if (now - lastReload < retryWindow) return
+      window.sessionStorage.setItem(reloadKey, String(now))
+    } catch {
+      return
+    }
+
+    event.preventDefault()
+    window.location.reload()
+  })
+}
+
 // ==============================
 // IDENTIDAD DEL DOCUMENTO
 // ==============================

@@ -10,10 +10,9 @@
 
 
 /* =========================================================
-   LOADING / EMPTY
+   PRODUCTO NO DISPONIBLE
 ========================================================= */
 
-.product-detail-loading,
 .product-detail-empty {
   min-height: 50vh;
   display: flex;
@@ -22,15 +21,6 @@
   justify-content: center;
   text-align: center;
   gap: 10px;
-}
-
-.product-loading-spinner {
-  font-size: 35px;
-}
-
-.product-detail-loading p {
-  margin: 0;
-  color: var(--color-text-light);
 }
 
 .product-detail-empty span {
@@ -63,12 +53,12 @@
   flex-wrap: wrap;
   gap: 7px;
   margin-bottom: 22px;
-  color: var(--color-text-light);
+  color: #666258;
   font-size: 13px;
 }
 
 .product-breadcrumb a {
-  color: var(--color-text-light);
+  color: #666258;
   text-decoration: none;
   transition: color 0.2s ease;
 }
@@ -98,12 +88,13 @@
 .product-detail-card {
   display: grid;
   grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
-  gap: 45px;
-  padding: 30px;
-  background: #ffffff;
+  align-items: start;
+  gap: clamp(24px, 4vw, 46px);
+  padding: clamp(18px, 3vw, 32px);
+  background: #fff;
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow-sm);
+  border-radius: 20px;
+  box-shadow: 0 8px 28px rgb(46 38 25 / .045);
 }
 
 
@@ -132,9 +123,40 @@
 
   overflow: hidden;
 
-  background: var(--color-surface);
+  background: #f7f4ee;
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
+  border-radius: 15px;
+}
+
+.product-gallery-trigger {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  cursor: zoom-in;
+}
+
+.product-gallery-trigger:focus-visible {
+  outline: 2px solid var(--color-primary-dark);
+  outline-offset: -4px;
+}
+
+.product-gallery-zoom {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  border: 1px solid var(--color-border);
+  border-radius: 50%;
+  background: #fff;
+  color: var(--color-primary-dark);
+  font-size: 17px;
 }
 
 .product-gallery-main-image {
@@ -151,15 +173,16 @@
   padding: 25px;
   box-sizing: border-box;
 
-  cursor: zoom-in;
-
-  transition:
-    transform 0.3s ease,
-    opacity 0.2s ease;
 }
 
-.product-gallery-main-image:hover {
-  transform: scale(1.025);
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .product-gallery-main-image {
+    transition: transform 240ms ease;
+  }
+
+  .product-gallery-trigger:hover .product-gallery-main-image {
+    transform: scale(1.018);
+  }
 }
 
 
@@ -192,6 +215,7 @@
   position: absolute;
   right: 14px;
   bottom: 14px;
+  pointer-events: none;
 
   padding: 6px 10px;
 
@@ -267,17 +291,6 @@
 }
 
 
-/* Texto debajo */
-
-.product-gallery-hint {
-  margin: 0;
-
-  color: var(--color-text-light);
-
-  font-size: 12px;
-}
-
-
 /* =========================================================
    INFORMACIÓN
 ========================================================= */
@@ -309,14 +322,72 @@
   letter-spacing: 0.5px;
 }
 
+.product-detail-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
 .product-detail-info h1 {
-  margin: 0 0 18px;
+  min-width: 0;
+  margin: 0;
 
-  color: var(--color-text);
+  color: var(--color-primary-dark);
+  font-family: Georgia, serif;
+  font-size: clamp(28px, 3.5vw, 42px);
+  line-height: 1.1;
+  letter-spacing: -.032em;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
 
-  font-size: clamp(26px, 3vw, 36px);
-  line-height: 1.15;
-  font-weight: 750;
+.product-detail-actions {
+  display: flex;
+  flex: none;
+  gap: 7px;
+}
+
+.product-detail-actions :is(button, a) {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  place-items: center;
+  padding: 0;
+  border: 1px solid var(--color-border, #e6dfd6);
+  border-radius: 50%;
+  background: var(--color-bg, #fafaf8);
+  color: var(--color-primary-dark, #4f5443);
+  font-size: 18px;
+  cursor: pointer;
+}
+
+.product-detail-actions :is(button, a):focus-visible {
+  outline: 2px solid var(--color-primary-dark, #4f5443);
+  outline-offset: 3px;
+}
+
+.product-detail-actions .product-detail-favorite[aria-pressed="true"] {
+  border-color: #be3455;
+  background: #fff5f7;
+  color: #be3455;
+}
+
+.product-detail-favorite[aria-pressed="true"] svg {
+  fill: currentColor;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .product-detail-actions .product-detail-share:hover {
+    background: var(--color-surface, #ede6dd);
+  }
+
+  .product-detail-actions .product-detail-favorite:hover {
+    border-color: #be3455;
+    color: #be3455;
+  }
 }
 
 
@@ -335,7 +406,30 @@
   border-bottom: 1px solid var(--color-border);
 }
 
+.product-current-price {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 11px;
+}
+
+.product-price-block del {
+  color: #6b665b;
+  font-size: .9rem;
+}
+
+.product-detail-discount {
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: #f7e9e4;
+  color: #963d39;
+  font-size: .8rem;
+  font-weight: 750;
+}
+
 .product-detail-price {
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
   color: var(--color-primary-dark);
 
   font-size: clamp(28px, 3vw, 34px);
@@ -379,7 +473,7 @@
 .description-content p {
   margin: 0;
 
-  color: var(--color-text-light);
+  color: #5f5b52;
 
   font-size: 14px;
   line-height: 1.65;
@@ -597,14 +691,16 @@
 ========================================================= */
 
 .product-detail-stock {
-  display: flex;
+  display: inline-flex;
   align-items: center;
+  align-self: flex-start;
   gap: 8px;
-
-  margin-bottom: 12px;
-
+  max-width: 100%;
+  padding: 6px 9px;
+  border-radius: 10px;
   font-size: 13px;
   font-weight: 700;
+  overflow-wrap: anywhere;
 }
 
 .stock-dot {
@@ -617,7 +713,8 @@
 }
 
 .product-detail-stock.available {
-  color: #4f7a59;
+  background: #e8efe6;
+  color: #355941;
 }
 
 .product-detail-stock.available .stock-dot {
@@ -625,7 +722,8 @@
 }
 
 .product-detail-stock.unavailable {
-  color: #a33a42;
+  background: #f5e8e8;
+  color: #8b343a;
 }
 
 .product-detail-stock.unavailable .stock-dot {
@@ -637,7 +735,11 @@
    BOTÓN CARRITO
 ========================================================= */
 
-.product-detail-add-button {
+.purchase-action .product-detail-add-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
   width: 100%;
   min-height: 52px;
 
@@ -646,7 +748,7 @@
   border: none;
   border-radius: var(--radius-md);
 
-  background: var(--color-primary);
+  background: var(--color-primary-dark);
 
   color: #ffffff;
 
@@ -656,98 +758,23 @@
   font-weight: 750;
 
   cursor: pointer;
+}
 
-  transition:
-    background 0.2s ease,
-    transform 0.2s ease,
-    box-shadow 0.2s ease,
-    opacity 0.2s ease;
+.product-detail-add-button svg {
+  flex: none;
+  font-size: 1.05rem;
 }
 
 .product-detail-add-button:hover:not(:disabled) {
-  background: var(--color-primary-dark);
-
-  transform: translateY(-2px);
-
-  box-shadow:
-    0 6px 18px rgba(79, 84, 67, 0.18);
+  background: #363b30;
 }
 
-.product-detail-add-button:active:not(:disabled) {
-  transform: translateY(0);
-}
-
-.product-detail-add-button:disabled {
-  background: #c5c5c5;
-
-  color: #ffffff;
-
+.purchase-action .product-detail-add-button:disabled {
+  background: #e4e1d8;
+  color: #5c594f;
   cursor: not-allowed;
-
-  opacity: 0.8;
+  opacity: 1;
 }
-
-
-/* =========================================================
-   BENEFICIOS
-========================================================= */
-
-.product-detail-benefits {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-
-  margin-top: 18px;
-  padding-top: 18px;
-
-  border-top: 1px solid var(--color-border);
-}
-
-.product-benefit {
-  display: flex;
-  align-items: flex-start;
-
-  gap: 12px;
-}
-
-.product-benefit > span {
-  width: 32px;
-  height: 32px;
-
-  flex: 0 0 32px;
-
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  border-radius: 50%;
-
-  background: var(--color-surface);
-
-  color: var(--color-primary-dark);
-
-  font-size: 14px;
-}
-
-.product-benefit strong {
-  display: block;
-
-  margin-bottom: 2px;
-
-  color: var(--color-text);
-
-  font-size: 12px;
-}
-
-.product-benefit p {
-  margin: 0;
-
-  color: var(--color-text-light);
-
-  font-size: 11px;
-  line-height: 1.4;
-}
-
 
 /* =========================================================
    RELACIONADOS
@@ -1027,7 +1054,7 @@
   .product-detail-card {
     padding: 20px;
 
-    border-radius: var(--radius-sm);
+    border-radius: 16px;
   }
 
   .product-gallery-main {
@@ -1090,9 +1117,8 @@
   }
 
   .product-gallery-main {
-    height: 330px;
-
-    border-radius: var(--radius-sm);
+    height: clamp(235px, 75vw, 330px);
+    border-radius: 12px;
   }
 
   .product-gallery-main-image {
@@ -1110,17 +1136,15 @@
     flex-basis: 58px;
   }
 
-  .product-gallery-hint {
-    font-size: 11px;
-  }
-
   .product-detail-category {
     font-size: 10px;
   }
 
-  .product-detail-info h1 {
+  .product-detail-heading {
     margin-bottom: 14px;
+  }
 
+  .product-detail-info h1 {
     font-size: 24px;
   }
 
@@ -1174,14 +1198,10 @@
   }
 
 
-  .product-detail-add-button {
+  .purchase-action .product-detail-add-button {
     min-height: 50px;
 
     font-size: 14px;
-  }
-
-  .product-benefit p {
-    font-size: 10px;
   }
 
   .related-section {
@@ -1248,10 +1268,6 @@
     padding: 10px;
   }
 
-  .product-gallery-main {
-    height: 280px;
-  }
-
   .product-gallery-thumbnail {
     width: 52px;
     height: 52px;
@@ -1275,4 +1291,12 @@
     font-size: 10.5px;
   }
 
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .product-gallery-thumbnail,
+  .product-gallery-thumbnail:hover {
+    transform: none;
+    transition: none;
+  }
 }

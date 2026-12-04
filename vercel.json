@@ -5,6 +5,13 @@
       "handle": "filesystem"
     },
     {
+      "src": "/assets/.*",
+      "status": 404,
+      "headers": {
+        "Cache-Control": "no-store"
+      }
+    },
+    {
       "src": "/producto/([A-Za-z0-9_-]{1,200})/?",
       "dest": "/api/product-page?id=$1"
     },

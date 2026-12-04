@@ -9,7 +9,7 @@
   flex-direction: column;
   gap: 18px;
   padding: 20px;
-  background: var(--color-bg, #fafaf8);
+  background: linear-gradient(150deg, #f4ede1, #faf7f0 65%);
   border: 1px solid var(--color-border, #e6dfd6);
   border-radius: var(--radius-lg, 16px);
 }
@@ -380,6 +380,19 @@
 .purchase-subtotal strong {
   color: var(--color-primary-dark, #4f5443);
   font-size: 22px;
+}
+
+.purchase-action {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.purchase-action > p {
+  margin: 0;
+  color: #625d53;
+  font-size: 12px;
+  line-height: 1.5;
 }
 
 /* ==============================
