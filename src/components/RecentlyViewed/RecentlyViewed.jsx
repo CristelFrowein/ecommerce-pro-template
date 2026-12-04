@@ -5,16 +5,23 @@ import { toast } from "react-toastify"
 import { db } from "../../services/firebase"
 import { useRecentlyViewed } from "../../hooks/useRecentlyViewed"
 import ProductCard from "../ProductCard/ProductCard"
+import PageLoader from "../PageLoader/PageLoader"
 
 import "./RecentlyViewed.css"
 
-function RecentlyViewed() {
+function RecentlyViewed({ onReady }) {
   const {
     recentlyViewedIds,
     clearRecentlyViewed
   } = useRecentlyViewed()
 
-  if (recentlyViewedIds.length === 0) return null
+  const hasHistory = recentlyViewedIds.length > 0
+
+  useEffect(() => {
+    if (!hasHistory) onReady()
+  }, [hasHistory, onReady])
+
+  if (!hasHistory) return null
 
   function handleClear() {
     const result = clearRecentlyViewed()
@@ -29,11 +36,12 @@ function RecentlyViewed() {
       key={JSON.stringify(recentlyViewedIds)}
       ids={recentlyViewedIds}
       onClear={handleClear}
+      onReady={onReady}
     />
   )
 }
 
-function RecentlyViewedContent({ ids, onClear }) {
+function RecentlyViewedContent({ ids, onClear, onReady }) {
   const [result, setResult] = useState(null)
   const [attempt, setAttempt] = useState(0)
 
@@ -84,6 +92,7 @@ function RecentlyViewedContent({ ids, onClear }) {
         products,
         hasErrors
       })
+      onReady()
     }
 
     loadProducts()
@@ -91,7 +100,7 @@ function RecentlyViewedContent({ ids, onClear }) {
     return () => {
       cancelled = true
     }
-  }, [ids, attempt])
+  }, [ids, attempt, onReady])
 
   const current =
     result?.attempt === attempt ? result : null
@@ -117,7 +126,7 @@ function RecentlyViewedContent({ ids, onClear }) {
       </div>
 
       {!current ? (
-        <p role="status">Cargando productos visitados…</p>
+        <PageLoader compact label="Cargando productos visitados" />
       ) : (
         <>
           {current.hasErrors && (

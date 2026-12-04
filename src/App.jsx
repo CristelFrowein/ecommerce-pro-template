@@ -7,6 +7,7 @@ import {
 } from "react-router-dom"
 
 import Layout from "./components/Layout/Layout"
+import PageLoader from "./components/PageLoader/PageLoader"
 import Home from "./pages/Home/Home"
 import ScrollToTop from "./components/ScrollToTop"
 
@@ -47,22 +48,6 @@ const AdminPage = lazy(
 const NotFound = lazy(
   () => import("./pages/NotFound/NotFound")
 )
-
-function PageLoader() {
-  return (
-    <div
-      className="container"
-      role="status"
-      aria-live="polite"
-      style={{
-        paddingBlock: "40px",
-        minHeight: "240px"
-      }}
-    >
-      <p>Cargando página…</p>
-    </div>
-  )
-}
 
 function App() {
   return (

@@ -1,0 +1,75 @@
+.page-loader {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  min-width: 0;
+  gap: 20px;
+}
+
+.page-loader--screen {
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--color-bg, #fafaf8);
+}
+
+#root > .page-loader--screen {
+  position: fixed;
+  inset: 0;
+}
+
+.layout:has(> .main-content > .page-loader--screen) > :is(.navbar, .footer, .whatsapp-button) {
+  display: none;
+}
+
+.page-loader--compact {
+  min-height: 110px;
+  gap: 10px;
+}
+
+.page-loader img {
+  display: block;
+  width: clamp(66px, 10vw, 84px);
+  height: auto;
+  aspect-ratio: 1;
+}
+
+.page-loader--compact img {
+  width: 42px;
+}
+
+.page-loader-dots {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.page-loader-dots > span {
+  display: block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--color-primary, #6b705c);
+}
+
+.page-loader-dots > span:nth-child(2) {
+  background: var(--color-secondary, #a47148);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .page-loader-dots > span {
+    animation: page-loader-bounce 950ms ease-in-out infinite;
+  }
+
+  .page-loader-dots > span:nth-child(2) {
+    animation-delay: 130ms;
+  }
+
+  .page-loader-dots > span:nth-child(3) {
+    animation-delay: 260ms;
+  }
+}
+
+@keyframes page-loader-bounce {
+  0%, 55%, 100% { translate: 0 0; }
+  26% { translate: 0 -8px; }
+}

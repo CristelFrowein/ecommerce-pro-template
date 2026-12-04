@@ -5,7 +5,7 @@ import { subscribeContent } from "../../services/contentService"
 
 import "./Hero.css"
 
-function Hero() {
+function Hero({ onReady }) {
   const [banner, setBanner] = useState(null)
 
   useEffect(() => {
@@ -16,7 +16,10 @@ function Hero() {
           item => item.id === state.activeBannerId
         )
 
-        setBanner(selected || null)
+        const hasImage = typeof selected?.image === "string" && Boolean(selected.image)
+        setBanner(hasImage ? selected : null)
+
+        if (!hasImage) onReady()
       },
       error => {
         console.error(
@@ -25,9 +28,10 @@ function Hero() {
         )
 
         setBanner(null)
+        onReady()
       }
     )
-  }, [])
+  }, [onReady])
 
   function scrollToProducts() {
     const section = document.getElementById(
@@ -63,7 +67,11 @@ function Hero() {
           src={banner.image}
           alt=""
           fetchPriority="high"
-          onLoad={event => { event.currentTarget.dataset.loaded = "true" }}
+          onLoad={event => {
+            event.currentTarget.dataset.loaded = "true"
+            onReady()
+          }}
+          onError={onReady}
         />
       </div>
 

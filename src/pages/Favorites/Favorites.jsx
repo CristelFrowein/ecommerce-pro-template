@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react"
 import { Link } from "react-router-dom"
 import { doc, getDoc } from "firebase/firestore"
-import { FiHeart } from "react-icons/fi"
+import { FiArrowRight, FiHeart } from "react-icons/fi"
 import { toast } from "react-toastify"
 
 import { db } from "../../services/firebase"
 import { useFavorites } from "../../hooks/useFavorites"
+import PageLoader from "../../components/PageLoader/PageLoader"
 import ProductCard from "../../components/ProductCard/ProductCard"
 
 import "./Favorites.css"
@@ -89,7 +90,6 @@ function Favorites() {
 
       if (!cancelled) {
         setResult({
-          requestKey,
           attempt,
           entries
         })
@@ -103,18 +103,18 @@ function Favorites() {
     }
   }, [requestKey, attempt])
 
-  const current =
-    result?.requestKey === requestKey &&
+  const availableEntries = new Map(
     result?.attempt === attempt
-      ? result
-      : null
-
-  const loading =
-    favoriteIds.length > 0 && !current
-
-  const hasErrors = current?.entries.some(
-    entry => entry.state === "error"
+      ? result.entries.map(entry => [entry.id, entry])
+      : []
   )
+  const entries = favoriteIds.map(id => availableEntries.get(id))
+  const loading = entries.some(entry => !entry)
+
+  if (loading) return <PageLoader label="Cargando favoritos" />
+
+  const hasFavorites = favoriteIds.length > 0
+  const hasErrors = entries.some(entry => entry.state === "error")
 
   function handleRemove(id) {
     const response = removeFavorite(id)
@@ -127,28 +127,35 @@ function Favorites() {
   return (
     <div className="favorites-page container">
       <header className="favorites-header">
-        <div>
-          <h1>Mis favoritos</h1>
+        <div className="favorites-heading">
+          <span className="favorites-heading-icon" aria-hidden="true">
+            <FiHeart />
+          </span>
 
-          <p>
-            {favoriteIds.length === 0
-              ? "Guardá los productos que te gustan para encontrarlos fácilmente."
-              : `${favoriteIds.length} ${
-                  favoriteIds.length === 1
-                    ? "producto guardado"
-                    : "productos guardados"
-                }`}
-          </p>
+          <div>
+            <h1>Mis favoritos</h1>
+
+            {hasFavorites && (
+              <p className="favorites-count">
+                {favoriteIds.length} {favoriteIds.length === 1 ? "producto guardado" : "productos guardados"}
+              </p>
+            )}
+          </div>
         </div>
 
-        <Link to="/" className="favorites-link">
-          Seguir explorando
-        </Link>
+        {hasFavorites && (
+          <Link to="/" className="favorites-link">
+            Seguir explorando
+            <FiArrowRight aria-hidden="true" />
+          </Link>
+        )}
       </header>
 
-      {favoriteIds.length === 0 ? (
+      {!hasFavorites ? (
         <section className="favorites-empty">
-          <FiHeart aria-hidden="true" />
+          <span className="favorites-empty-icon" aria-hidden="true">
+            <FiHeart />
+          </span>
 
           <h2>Todavía no tenés favoritos</h2>
 
@@ -158,12 +165,9 @@ function Favorites() {
 
           <Link to="/" className="favorites-primary">
             Explorar productos
+            <FiArrowRight aria-hidden="true" />
           </Link>
         </section>
-      ) : loading ? (
-        <p className="favorites-loading" role="status">
-          Cargando tus favoritos…
-        </p>
       ) : (
         <>
           {hasErrors && (
@@ -185,7 +189,7 @@ function Favorites() {
           )}
 
           <div className="products-grid favorites-grid">
-            {current.entries.map(entry =>
+            {entries.map(entry =>
               entry.state === "available" ? (
                 <ProductCard
                   key={entry.id}
