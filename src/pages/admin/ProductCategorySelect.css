@@ -6,10 +6,10 @@
   box-sizing: border-box;
   padding: 11px 12px;
 
-  border: 1px solid var(--color-border, #e6dfd6);
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-sm, 6px);
   background: white;
-  color: var(--color-text, #3e3e3e);
+  color: var(--color-text);
 
   font-family: inherit;
   font-size: 16px;
@@ -21,12 +21,12 @@
 }
 
 .product-category-select[aria-invalid="true"] {
-  border-color: var(--color-danger, #dc2626);
+  border-color: var(--color-danger);
 }
 
 .product-category-select:focus-visible,
 .product-category-retry:focus-visible {
-  outline: 2px solid var(--color-primary, #6b705c);
+  outline: 2px solid var(--color-primary);
   outline-offset: 3px;
 }
 
@@ -34,7 +34,7 @@
 .product-field .product-category-help {
   margin: 6px 0 0;
 
-  color: var(--color-text, #3e3e3e);
+  color: var(--color-text);
   font-size: 12px;
   line-height: 1.6;
   overflow-wrap: anywhere;
@@ -46,10 +46,10 @@
   margin-top: 6px;
   padding: 9px 12px;
 
-  border: 1px solid var(--color-primary, #6b705c);
+  border: 1px solid var(--color-primary);
   border-radius: var(--radius-sm, 6px);
   background: transparent;
-  color: var(--color-primary-dark, #4f5443);
+  color: var(--color-primary-dark);
 
   font-family: inherit;
   font-size: 13px;
@@ -68,20 +68,20 @@
   min-height: 40px;
   margin: 0 0 8px;
   padding: 9px 12px;
-  border: 1px solid var(--color-border, #ddd5ca);
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-sm, 6px);
-  background: var(--color-surface, #fff);
-  color: var(--color-text, #292723);
+  background: var(--color-surface);
+  color: var(--color-text);
   font: inherit;
   font-size: 0.875rem;
 }
 
 .product-category-search::placeholder {
-  color: var(--color-text-light, #6b6660);
+  color: var(--color-text-light);
 }
 
 .product-category-search:focus-visible {
-  border-color: var(--color-primary-light, #747e63);
-  outline: 2px solid var(--color-primary-light, #747e63);
+  border-color: var(--color-primary-light);
+  outline: 2px solid var(--color-primary-light);
   outline-offset: 2px;
 }

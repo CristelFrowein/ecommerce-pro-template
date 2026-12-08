@@ -64,8 +64,8 @@ function GalleryImage({
           padding: thumbnail ? 4 : 24,
           boxSizing: "border-box",
           borderRadius: thumbnail ? 4 : 12,
-          background: "#f3f3ef",
-          color: "#62665b",
+          background: "var(--color-bg)",
+          color: "var(--color-text-light)",
           textAlign: "center"
         }}
       >

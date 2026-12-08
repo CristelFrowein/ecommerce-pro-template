@@ -70,9 +70,9 @@
 .home-page .home-offers {
   --section-accent: var(--color-secondary);
   padding: clamp(16px, 3vw, 32px);
-  border: 1px solid #eadfd1;
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
-  background: radial-gradient(ellipse at top left, #f3e2d0, transparent 72%), #faf4eb;
+  background: radial-gradient(ellipse at top left, var(--color-rose), transparent 72%), var(--color-bg);
 }
 
 .home-offers .product-card {
@@ -81,13 +81,13 @@
 
 .home-offers .discount-badge {
   overflow: hidden;
-  background: #9f2727;
+  background: var(--color-deep);
 }
 
 .home-offers .discount-badge::after {
   position: absolute;
   inset: 1px 0;
-  background: linear-gradient(110deg, transparent 25%, rgb(255 246 231 / 23%) 50%, transparent 76%);
+  background: linear-gradient(110deg, transparent 25%, rgb(255 241 247 / 23%) 50%, transparent 76%);
   opacity: 0;
   pointer-events: none;
   content: "";

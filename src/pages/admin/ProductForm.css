@@ -279,7 +279,7 @@
 
   box-shadow:
     0 0 0 3px
-    rgba(138, 160, 138, 0.15);
+    rgba(163, 76, 103, 0.15);
 }
 
 
@@ -291,7 +291,7 @@
 .product-create-field textarea::placeholder,
 .product-attribute-value input::placeholder,
 .product-option-row input::placeholder {
-  color: #aaaaaa;
+  color: var(--color-text-light);
 }
 
 
@@ -343,7 +343,7 @@
 .product-create-active:hover {
   border-color: var(--color-primary-light);
 
-  background: #f5f7f3;
+  background: var(--color-bg);
 }
 
 .product-create-active input {
@@ -377,7 +377,7 @@
 
   padding: var(--spacing-md);
 
-  background: #f8faf7;
+  background: var(--color-surface-light);
 
   border: 1px solid var(--color-border);
 
@@ -474,7 +474,7 @@
 
   padding-bottom: 8px;
 
-  border-bottom: 1px solid #eeeeee;
+  border-bottom: 1px solid var(--color-border);
 }
 
 .product-attribute-top strong {
@@ -722,7 +722,7 @@
 }
 
 .product-add-option:hover {
-  background: #f0f4ee;
+  background: var(--color-surface);
 
   border-color: var(--color-primary);
 
@@ -745,7 +745,7 @@
 
   padding-top: 8px;
 
-  border-top: 1px solid #eeeeee;
+  border-top: 1px solid var(--color-border);
 
   cursor: pointer;
 }

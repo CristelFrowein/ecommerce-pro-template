@@ -26,8 +26,8 @@
 
   border: 2px solid white;
   border-radius: 50%;
-  background: #25d366;
-  color: #075e54;
+  background: var(--color-primary);
+  color: white;
 
   text-decoration: none;
   box-shadow: 0 5px 18px rgba(0, 0, 0, 0.2);
@@ -46,14 +46,14 @@
 }
 
 .whatsapp-button:focus-visible {
-  outline: 3px solid #075e54;
+  outline: 3px solid var(--color-primary-dark);
   outline-offset: 4px;
 }
 
 @media (hover: hover) and (pointer: fine) {
   .whatsapp-button:hover {
     transform: translateY(-3px);
-    background: #34df78;
+    background: var(--color-primary-dark);
     box-shadow: 0 8px 22px rgba(0, 0, 0, 0.24);
   }
 }

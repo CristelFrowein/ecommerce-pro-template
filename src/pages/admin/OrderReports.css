@@ -1,9 +1,9 @@
 .order-report {
-  --report-ink: #242d25;
-  --report-muted: #586459;
-  --report-line: #dde4da;
-  --report-tint: #f2f5ef;
-  --report-accent: #344638;
+  --report-ink: var(--color-text);
+  --report-muted: var(--color-text-light);
+  --report-line: var(--color-border);
+  --report-tint: var(--color-bg);
+  --report-accent: var(--color-primary-dark);
   display: grid;
   gap: 16px;
   min-width: 0;
@@ -12,7 +12,7 @@
 
 .order-report :is(h2, h3, p, dl, dd) { margin: 0; }
 .order-report h3 { font-size: 1.04rem; letter-spacing: -.015em; }
-.order-report :focus-visible { outline: 2px solid #667f69; outline-offset: 3px; }
+.order-report :focus-visible { outline: 2px solid var(--color-primary-light); outline-offset: 3px; }
 
 .order-report :is(button, select) {
   min-height: 44px;
@@ -39,7 +39,7 @@
   background: white;
 }
 
-.order-report-card { box-shadow: 0 2px 8px rgb(36 45 37 / 4%); }
+.order-report-card { box-shadow: 0 2px 8px rgb(48 25 33 / 4%); }
 
 .order-report-header {
   display: grid;
@@ -48,7 +48,7 @@
   gap: 12px 16px;
   padding-block: clamp(18px, 3vw, 31px);
   border-color: transparent;
-  background: linear-gradient(116deg, #283d31, #4a5a41);
+  background: linear-gradient(116deg, var(--color-deep), var(--color-primary));
   color: #fff;
 }
 
@@ -58,14 +58,14 @@
   letter-spacing: -.035em;
 }
 
-.order-report-header p { margin-top: 6px; color: #e2eadf; font-size: .9rem; }
+.order-report-header p { margin-top: 6px; color: var(--color-surface); font-size: .9rem; }
 
 .order-report-icon {
   display: grid;
   width: 46px;
   height: 46px;
   place-items: center;
-  border: 1px solid #8f9d89;
+  border: 1px solid var(--color-rose-strong);
   border-radius: 11px;
   background: rgb(255 255 255 / 9%);
   font-size: 22px;
@@ -77,13 +77,13 @@
   justify-content: center;
   gap: 8px;
   border-color: transparent;
-  background: #f5f8ef;
-  color: #253728;
+  background: var(--color-bg);
+  color: var(--color-text);
   font-size: .88rem;
   font-weight: 750;
 }
 
-.order-report .order-report-primary:not(:disabled):hover { background: #e2ebd9; }
+.order-report .order-report-primary:not(:disabled):hover { background: var(--color-surface); }
 .order-report .order-report-primary:focus-visible { outline-color: white; }
 
 .order-report-sr-only {
@@ -315,7 +315,7 @@
 }
 
 .order-report .order-report-bar[aria-pressed="true"] {
-  background: rgb(85 116 89 / 9%);
+  background: rgb(141 65 87 / 9%);
   color: var(--report-ink);
 }
 

@@ -5,7 +5,7 @@
   align-items: center;
   min-height: clamp(440px, 65vh, 680px);
   overflow: hidden;
-  background: #33392e;
+  background: var(--color-deep);
   color: #fff;
 }
 
@@ -33,15 +33,15 @@
   z-index: -1;
   inset: 0;
   background:
-    linear-gradient(90deg, rgb(21 25 20 / 91%) 0%, rgb(21 25 20 / 80%) 32%, rgb(21 25 20 / 34%) 70%, rgb(21 25 20 / 12%)),
-    linear-gradient(0deg, rgb(21 25 20 / 42%), transparent 55%);
+    linear-gradient(90deg, rgb(45 17 29 / 91%) 0%, rgb(45 17 29 / 80%) 32%, rgb(45 17 29 / 34%) 70%, rgb(45 17 29 / 12%)),
+    linear-gradient(0deg, rgb(45 17 29 / 42%), transparent 55%);
   content: "";
 }
 
 .hero::after {
   z-index: 1;
   inset: 18px;
-  border: 1px solid rgb(250 245 235 / 36%);
+  border: 1px solid rgb(248 237 241 / 36%);
   content: "";
 }
 
@@ -65,7 +65,7 @@
 .hero p {
   max-width: 42ch;
   margin-top: 22px;
-  color: #faf5eb;
+  color: var(--color-bg);
   font-size: clamp(1rem, 1.65vw, 1.2rem);
   line-height: 1.55;
   overflow-wrap: anywhere;
@@ -83,8 +83,8 @@
   padding: 12px 21px;
   border: 1px solid transparent;
   border-radius: 999px;
-  background: #f7eee0;
-  color: #292d23;
+  background: var(--color-surface);
+  color: var(--color-text);
   cursor: pointer;
   font: inherit;
   font-weight: 700;
@@ -111,8 +111,8 @@
 
   .hero::before {
     background:
-      linear-gradient(0deg, rgb(21 25 20 / 94%) 0%, rgb(21 25 20 / 74%) 42%, rgb(21 25 20 / 20%) 100%),
-      linear-gradient(90deg, rgb(21 25 20 / 27%), transparent);
+      linear-gradient(0deg, rgb(45 17 29 / 94%) 0%, rgb(45 17 29 / 74%) 42%, rgb(45 17 29 / 20%) 100%),
+      linear-gradient(90deg, rgb(45 17 29 / 27%), transparent);
   }
 
   .hero::after {
@@ -169,7 +169,7 @@
 
 @media (hover: hover) and (pointer: fine) {
   .hero-btn:hover {
-    background-color: #fffaf2;
+    background-color: var(--color-surface-light);
   }
 
   @media (prefers-reduced-motion: no-preference) {

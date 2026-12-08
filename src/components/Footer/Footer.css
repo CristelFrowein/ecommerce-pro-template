@@ -1,16 +1,16 @@
 .footer {
-  --footer-text: #faf7ef;
-  --footer-muted: #d3d5c9;
-  --footer-accent: #e4bf9d;
-  --footer-line: rgba(250, 247, 239, 0.21);
+  --footer-text: var(--color-bg);
+  --footer-muted: var(--color-surface);
+  --footer-accent: var(--color-rose);
+  --footer-line: rgba(248, 237, 241, 0.21);
 
   width: 100%;
   min-width: 0;
   margin-top: clamp(32px, 6vw, 80px);
-  border-top: 3px solid #b98964;
+  border-top: 3px solid var(--color-secondary);
   background:
-    radial-gradient(ellipse at 0% 0%, #555b47 0%, transparent 60%),
-    linear-gradient(125deg, #3a4032, #292e25 75%);
+    radial-gradient(ellipse at 0% 0%, var(--color-primary-dark) 0%, transparent 60%),
+    linear-gradient(125deg, var(--color-deep), var(--color-black-cherry) 75%);
   color: var(--footer-text);
 }
 
@@ -47,7 +47,7 @@
   padding: clamp(20px, 3vw, 28px);
   border: 1px solid var(--footer-line);
   border-radius: 18px;
-  background: rgba(250, 247, 239, 0.06);
+  background: rgba(248, 237, 241, 0.06);
 }
 
 .footer-store-name {
@@ -66,7 +66,7 @@
 .footer-store-name:has(.footer-wordmark) {
   padding: 8px 12px;
   border-radius: 12px;
-  background: #faf7ef;
+  background: var(--color-surface-light);
 }
 
 .footer-wordmark {
@@ -160,10 +160,10 @@
   gap: 9px;
   margin-top: 12px;
   padding: 8px 12px;
-  border: 1px solid #dcb38f;
+  border: 1px solid var(--color-secondary);
   border-radius: 10px;
   background: var(--footer-accent);
-  color: #2d3328;
+  color: var(--color-text);
   font-weight: 700;
 }
 
@@ -207,12 +207,12 @@
   }
 
   .footer-social-links a:hover {
-    background: rgba(250, 247, 239, 0.12);
+    background: rgba(248, 237, 241, 0.12);
   }
 
   .footer-whatsapp:hover,
   .footer-store-name:has(.footer-wordmark):hover {
-    background: #fff1df;
+    background: var(--color-surface-light);
   }
 }
 

@@ -7,8 +7,8 @@
   top: 0;
   z-index: 1000;
 
-  background: white;
-  border-bottom: 1px solid var(--color-border, #e6dfd6);
+  background: var(--color-surface-light);
+  border-bottom: 1px solid var(--color-border);
 }
 
 .navbar,
@@ -40,7 +40,7 @@
   grid-area: brand;
   min-width: 0;
 
-  color: var(--color-primary, #6b705c);
+  color: var(--color-primary);
   font-size: 20px;
   font-weight: 700;
   line-height: 1.3;
@@ -59,7 +59,7 @@
 
 .navbar button:focus-visible,
 .navbar a:focus-visible {
-  outline: 2px solid var(--color-primary, #6b705c);
+  outline: 2px solid var(--color-primary);
   outline-offset: 3px;
 }
 
@@ -76,16 +76,16 @@
   min-width: 0;
   margin: 0;
 
-  border: 1px solid var(--color-primary, #6b705c);
+  border: 1px solid var(--color-primary);
   border-radius: 10px;
-  background: var(--color-bg, #fafaf8);
+  background: var(--color-bg);
   overflow: hidden;
 
   transition: box-shadow 0.18s ease;
 }
 
 .navbar-search:focus-within {
-  outline: 2px solid var(--color-primary, #6b705c);
+  outline: 2px solid var(--color-primary);
   outline-offset: 2px;
 }
 
@@ -99,7 +99,7 @@
   border: 0;
   outline: none;
   background: transparent;
-  color: var(--color-text, #3e3e3e);
+  color: var(--color-text);
 
   font-size: 16px;
   line-height: 1.4;
@@ -108,7 +108,7 @@
 }
 
 .navbar-search input::placeholder {
-  color: #6b6b6b;
+  color: var(--color-text-light);
   opacity: 1;
 }
 
@@ -134,11 +134,11 @@
 
 .navbar-search-clear {
   background: transparent;
-  color: var(--color-text, #3e3e3e);
+  color: var(--color-text);
 }
 
 .navbar-search-submit {
-  background: var(--color-primary, #6b705c);
+  background: var(--color-primary);
   color: white;
 }
 
@@ -161,7 +161,7 @@
   justify-content: center;
   min-height: 44px;
 
-  color: var(--color-text, #3e3e3e);
+  color: var(--color-text);
   font-size: 14px;
   font-weight: 500;
   text-decoration: none;
@@ -186,7 +186,7 @@
 
   border: 0;
   background: transparent;
-  color: var(--color-text, #3e3e3e);
+  color: var(--color-text);
 
   font-size: 14px;
   font-weight: 500;
@@ -218,7 +218,7 @@
   overflow-y: auto;
   overscroll-behavior: contain;
 
-  border: 1px solid var(--color-border, #e6dfd6);
+  border: 1px solid var(--color-border);
   border-radius: 10px;
   background: white;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
@@ -229,7 +229,7 @@
   padding: 11px 12px;
 
   border-radius: 7px;
-  color: var(--color-text, #3e3e3e);
+  color: var(--color-text);
 
   font-size: 14px;
   line-height: 1.4;
@@ -241,7 +241,7 @@
   margin: 0;
   padding: 12px;
 
-  color: var(--color-text, #3e3e3e);
+  color: var(--color-text);
   font-size: 13px;
   line-height: 1.5;
 }
@@ -261,7 +261,7 @@
   height: 44px;
 
   border-radius: 8px;
-  color: var(--color-text, #3e3e3e);
+  color: var(--color-text);
   text-decoration: none;
 }
 
@@ -274,7 +274,7 @@
   padding: 2px 5px;
 
   border-radius: 999px;
-  background: var(--color-primary, #6b705c);
+  background: var(--color-primary);
   color: white;
 
   font-size: 10px;
@@ -306,17 +306,17 @@
 
 @media (hover: hover) and (pointer: fine) {
   .navbar-search-submit:hover {
-    background: var(--color-primary-dark, #4f5443);
+    background: var(--color-primary-dark);
   }
 
   .navbar .dropdown-menu a:hover,
   .navbar .cart-icon:hover {
-    background: var(--color-surface, #ede6dd);
+    background: var(--color-surface);
   }
 
   .navbar .navbar-link:hover,
   .navbar .dropdown-btn:hover {
-    color: var(--color-primary, #6b705c);
+    color: var(--color-primary);
   }
 }
 
@@ -386,7 +386,7 @@
   height: 44px;
 
   border-radius: 8px;
-  color: var(--color-text, #3e3e3e);
+  color: var(--color-text);
   text-decoration: none;
 }
 
@@ -399,8 +399,8 @@
 }
 
 .navbar .favorites-icon.is-active {
-  background: #fff1f5;
-  color: #be3455;
+  background: var(--color-surface);
+  color: var(--color-primary);
 }
 
 .navbar .favorites-icon.is-active svg {
@@ -416,7 +416,7 @@
   padding: 2px 5px;
 
   border-radius: 999px;
-  background: #be3455;
+  background: var(--color-primary);
   color: white;
 
   font-size: 10px;
@@ -495,8 +495,8 @@
 
 @media (hover: hover) and (pointer: fine) {
   .navbar .favorites-icon:hover {
-    background: #fff1f5;
-    color: #be3455;
+    background: var(--color-surface);
+    color: var(--color-primary);
   }
 }
 
@@ -512,10 +512,10 @@
   width: 44px;
   height: 44px;
 
-  border: 1px solid #deded8;
+  border: 1px solid var(--color-border);
   border-radius: 50%;
   background: white;
-  color: #62665b;
+  color: var(--color-text-light);
 
   box-shadow: 0 2px 8px #00000014;
 }
@@ -526,9 +526,9 @@
 }
 
 .navbar .favorites-icon.is-active {
-  border-color: #be3455;
-  background: #fff5f7;
-  color: #be3455;
+  border-color: var(--color-primary);
+  background: var(--color-surface-light);
+  color: var(--color-primary);
 }
 
 .navbar .favorites-badge {
@@ -546,7 +546,7 @@
   border: 2px solid white;
   border-radius: 999px;
 
-  background: #be3455;
+  background: var(--color-primary);
   color: white;
 
   font-size: 8px;
@@ -556,9 +556,9 @@
 
 @media (hover: hover) and (pointer: fine) {
   .navbar .favorites-icon:hover {
-    border-color: #be3455;
-    background: #fff5f7;
-    color: #be3455;
+    border-color: var(--color-primary);
+    background: var(--color-surface-light);
+    color: var(--color-primary);
   }
 }
 
@@ -571,10 +571,10 @@
   width: 44px;
   height: 44px;
 
-  border: 1px solid #deded8;
+  border: 1px solid var(--color-border);
   border-radius: 50%;
   background: white;
-  color: #62665b;
+  color: var(--color-text-light);
 
   box-shadow: 0 2px 8px #00000014;
 }
@@ -612,31 +612,31 @@
 }
 
 .navbar .favorites-badge {
-  background: #be3455;
+  background: var(--color-primary);
 }
 
 .navbar .cart-badge {
-  background: var(--color-primary, #6b705c);
+  background: var(--color-primary);
 }
 
 /* Favoritos mantiene su estado activo */
 
 .navbar .favorites-icon.is-active {
-  border-color: #be3455;
-  background: #fff5f7;
-  color: #be3455;
+  border-color: var(--color-primary);
+  background: var(--color-surface-light);
+  color: var(--color-primary);
 }
 
 @media (hover: hover) and (pointer: fine) {
   .navbar .favorites-icon:hover {
-    border-color: #be3455;
-    background: #fff5f7;
-    color: #be3455;
+    border-color: var(--color-primary);
+    background: var(--color-surface-light);
+    color: var(--color-primary);
   }
 
   .navbar .cart-icon:hover {
-    border-color: var(--color-primary, #6b705c);
-    background: var(--color-surface, #ede6dd);
-    color: var(--color-primary-dark, #4f5443);
+    border-color: var(--color-primary);
+    background: var(--color-surface);
+    color: var(--color-primary-dark);
   }
 }

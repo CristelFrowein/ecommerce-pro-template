@@ -9,7 +9,7 @@
 .page-loader--screen {
   min-height: 100vh;
   min-height: 100dvh;
-  background: var(--color-bg, #fafaf8);
+  background: var(--color-bg, #f8edf1);
 }
 
 #root > .page-loader--screen {
@@ -48,11 +48,11 @@
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: var(--color-primary, #6b705c);
+  background: var(--color-primary, #8d4157);
 }
 
 .page-loader-dots > span:nth-child(2) {
-  background: var(--color-secondary, #a47148);
+  background: var(--color-secondary, #bc7086);
 }
 
 @media (prefers-reduced-motion: no-preference) {

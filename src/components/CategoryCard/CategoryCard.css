@@ -20,7 +20,7 @@
   position: absolute;
   z-index: 1;
   inset: 0;
-  background: linear-gradient(0deg, rgb(20 24 18 / 86%), rgb(20 24 18 / 54%) 30%, transparent 74%);
+  background: linear-gradient(0deg, rgb(37 15 24 / 86%), rgb(37 15 24 / 54%) 30%, transparent 74%);
   pointer-events: none;
   content: "";
 }

@@ -22,7 +22,7 @@
 
 .product-detail .related-header > div > span {
   display: block;
-  color: var(--color-primary-dark, #4f5443);
+  color: var(--color-primary-dark);
   font-size: 11px;
   font-weight: 700;
   line-height: 1.5;
@@ -31,7 +31,7 @@
 
 .product-detail .related-header h2 {
   margin: 6px 0 0;
-  color: var(--color-primary-dark, #4f5443);
+  color: var(--color-primary-dark);
   font-size: 25px;
   line-height: 1.3;
 }
@@ -53,10 +53,10 @@
   height: 44px;
   padding: 0;
 
-  border: 1px solid var(--color-border, #ddd);
+  border: 1px solid var(--color-border);
   border-radius: 50%;
   background: white;
-  color: var(--color-primary-dark, #4f5443);
+  color: var(--color-primary-dark);
 
   font: inherit;
   font-size: 22px;
@@ -70,7 +70,7 @@
 
 .product-detail .related-controls button:focus-visible,
 .product-detail .related-track:focus-visible {
-  outline: 2px solid var(--color-primary, #6b705c);
+  outline: 2px solid var(--color-primary);
   outline-offset: 3px;
 }
 
@@ -101,7 +101,7 @@
   scroll-padding-inline: 3px;
 
   scrollbar-width: thin;
-  scrollbar-color: var(--color-primary, #6b705c) #e8e8e3;
+  scrollbar-color: var(--color-primary) var(--color-border);
 
   cursor: grab;
 }
@@ -126,18 +126,18 @@
 
 .product-detail .related-track::-webkit-scrollbar-track {
   border-radius: 999px;
-  background: #e8e8e3;
+  background: var(--color-border);
 }
 
 .product-detail .related-track::-webkit-scrollbar-thumb {
-  border: 2px solid #e8e8e3;
+  border: 2px solid var(--color-border);
   border-radius: 999px;
-  background: var(--color-primary, #6b705c);
+  background: var(--color-primary);
 }
 
 .product-detail .related-hint {
   margin: 10px 0 0;
-  color: var(--color-primary-dark, #4f5443);
+  color: var(--color-primary-dark);
   font-size: 12px;
   line-height: 1.5;
 }
@@ -160,7 +160,7 @@
   width: 100%;
   max-height: none;
   aspect-ratio: 1 / 1;
-  background: #f7f7f5;
+  background: var(--color-bg);
 }
 
 .product-detail .related-track .product-image img {
@@ -279,6 +279,6 @@
   }
 
   .product-detail .related-controls button:not(:disabled):hover {
-    background: var(--color-surface, #ede6dd);
+    background: var(--color-surface);
   }
 }

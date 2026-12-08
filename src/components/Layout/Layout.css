@@ -28,6 +28,10 @@
 ============================== */
 
 .Toastify__toast-container.store-toast-container {
+  --toastify-color-dark: var(--color-black-cherry);
+  --toastify-text-color-dark: var(--color-surface-light);
+  --toastify-color-progress-dark: var(--color-rose-strong);
+  --toastify-color-info: var(--color-primary-light);
   bottom: 92px;
   bottom: calc(
     92px + env(safe-area-inset-bottom, 0px)

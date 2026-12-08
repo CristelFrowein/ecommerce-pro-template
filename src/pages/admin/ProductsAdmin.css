@@ -293,7 +293,7 @@
   background: #ffffff;
 
   box-shadow:
-    0 0 0 3px rgba(138, 160, 138, 0.15);
+    0 0 0 3px rgba(163, 76, 103, 0.15);
 }
 
 
@@ -303,7 +303,7 @@
 
 .product-field input::placeholder,
 .product-field textarea::placeholder {
-  color: #aaaaaa;
+  color: var(--color-text-light);
 }
 
 
@@ -520,7 +520,7 @@
   border-color: var(--color-primary-light);
 
   box-shadow:
-    0 0 0 3px rgba(138, 160, 138, 0.15);
+    0 0 0 3px rgba(163, 76, 103, 0.15);
 }
 
 
@@ -1068,7 +1068,7 @@
 
 .product-active:hover {
   border-color: var(--color-primary-light);
-  background: #f5f7f3;
+  background: var(--color-bg);
 }
 
 .product-active input {

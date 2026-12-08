@@ -46,7 +46,7 @@
   min-width: 0;
   min-height: 44px;
   padding: 8px 11px;
-  border: 1px solid #b8b0a4;
+  border: 1px solid var(--color-border-strong);
   border-radius: var(--radius-sm);
   background: #fff;
   color: var(--color-text);
@@ -94,7 +94,7 @@
   width: fit-content;
   min-height: 44px;
   padding: 8px 14px;
-  border: 1px solid #b8b0a4;
+  border: 1px solid var(--color-border-strong);
   border-radius: var(--radius-sm);
   background: #fff;
   color: var(--color-primary-dark);
