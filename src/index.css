@@ -1,23 +1,20 @@
 :root {
-
-/* ===== COLORES PRINCIPALES ===== */
-
---color-primary: #6B705C;       
---color-primary-light: #8AA08A; 
---color-primary-dark: #4F5443;   
-
---color-secondary: #A47148;     
-
-
-/* ===== COLORES NEUTROS ===== */
-
---color-bg: #FAFAF8;            
---color-surface: #EDE6DD;       
-
---color-text: #3E3E3E;           
---color-text-light: #B8B8B8;     
-
---color-border: #E6DFD6;        
+  /* Paleta de la tienda */
+  --color-primary: #8d4157;
+  --color-primary-light: #a34c67;
+  --color-primary-dark: #6f3243;
+  --color-secondary: #bc7086;
+  --color-bg: #f8edf1;
+  --color-surface: #f2dfe6;
+  --color-surface-light: #fdf7f9;
+  --color-rose: #e9cdd7;
+  --color-rose-strong: #dcadbd;
+  --color-text: #301921;
+  --color-text-light: #705460;
+  --color-border: #e4cbd4;
+  --color-border-strong: #cd9bad;
+  --color-deep: #4e222f;
+  --color-black-cherry: #130a0d;
 
   /* ===== ESTADOS ===== */
 
@@ -60,6 +57,7 @@ body {
   font-family: var(--font-main);
   background: var(--color-bg);
   color: var(--color-text);
+  accent-color: var(--color-primary);
 }
 
 a{
