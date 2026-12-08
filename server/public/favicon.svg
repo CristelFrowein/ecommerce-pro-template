@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 58 58">
+  <title>Demo Store PRO</title>
+  <rect x="1" y="1" width="56" height="56" rx="16" fill="#6f3243"/>
+  <g transform="translate(29 29) scale(1.15) translate(-29 -29)">
+    <path fill="#f8edf1" d="M15 15h14c9.35 0 16 5.79 16 14s-6.65 14-16 14H15V15Zm7 7v14h6.3c5.7 0 9.7-2.71 9.7-7s-4-7-9.7-7H22Z"/>
+    <path fill="#dcadbd" d="M15 15h10l10 7.6A13.1 13.1 0 0 0 28.3 22H22l-7-5.3V15Z"/>
+  </g>
+</svg>

@@ -1,0 +1,39 @@
+.checkout-box .checkout-payment-select {
+  display: block;
+
+  width: 100%;
+  min-width: 0;
+  min-height: 48px;
+  padding: 12px;
+
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm, 6px);
+
+  background: white;
+  color: var(--color-text);
+
+  font: inherit;
+  font-size: 16px;
+}
+
+.checkout-box .checkout-payment-select:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.checkout-box .checkout-payment-select:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+.checkout-box form > .checkout-payment-note {
+  padding: 12px;
+
+  border: 1px solid var(--color-rose-strong);
+  border-radius: var(--radius-sm, 6px);
+
+  color: var(--color-primary-dark);
+  background: var(--color-bg);
+
+  font-size: 13px;
+}
