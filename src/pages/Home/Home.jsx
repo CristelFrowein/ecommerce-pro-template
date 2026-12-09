@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react"
-import { FiChevronLeft, FiChevronRight, FiPause, FiPlay } from "react-icons/fi"
+import { FiChevronLeft, FiChevronRight } from "react-icons/fi"
 
 import { getHomeProducts } from "../../services/productService"
 import { subscribeContent } from "../../services/contentService"
@@ -45,7 +45,7 @@ function HomeCard({ children, reveal = true }) {
 }
 
 const FEATURED_GROUP_SIZE = 4
-const FEATURED_INTERVAL = 8500
+const FEATURED_INTERVAL = 6500
 const REDUCED_MOTION = "(prefers-reduced-motion: reduce)"
 
 function FeaturedProducts({ products }) {
@@ -159,17 +159,6 @@ function FeaturedProducts({ products }) {
           <button type="button" onClick={() => changePage(1)} aria-label="Grupo siguiente">
             <FiChevronRight aria-hidden="true" />
           </button>
-
-          {!reducedMotion && (
-            <button
-              type="button"
-              onClick={() => setPaused(previous => !previous)}
-              aria-label={paused ? "Reanudar rotación" : "Pausar rotación"}
-              title={paused ? "Reanudar rotación" : "Pausar rotación"}
-            >
-              {paused ? <FiPlay aria-hidden="true" /> : <FiPause aria-hidden="true" />}
-            </button>
-          )}
         </div>
       )}
     </div>
